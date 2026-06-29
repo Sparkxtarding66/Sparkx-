@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPARKX - Markets</title>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: #0B0E14;
+      color: #EDEFF3;
+      padding-bottom: 70px;
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    .top-header {
+      background: #0B0E14;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #232938;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #E8B854, #F5A623);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo i {
+      -webkit-text-fill-color: initial;
+      color: #E8B854;
+      margin-right: 4px;
+    }
+    .header-icons {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .header-icons span {
+      font-size: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: #9AA3B5;
+    }
+    .header-icons span:hover {
+      color: #E8B854;
+    }
+
+    /* ===== BACK BUTTON ===== */
+    .back-btn {
+      background: transparent;
+      border: 1px solid #232938;
+      border-radius: 40px;
+      padding: 6px 16px;
+      color: #9AA3B5;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .back-btn:hover {
+      border-color: #E8B854;
+      color: #EDEFF3;
+      background: rgba(232, 184, 84, 0.05);
+    }
+    .back-btn i {
+      font-size: 14px;
+    }
+
+    /* ===== GLASS CARD ===== */
+    .glass-card {
+      background: #11151D;
+      border: 1px solid #232938;
+      border-radius: 16px;
+      padding: 20px;
+      margin: 12px 16px;
+    }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0B0E14;
+      border-top: 1px solid #232938;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 999;
+    }
+    .nav-item {
+      text-align: center;
+      font-size: 10px;
+      color: #9AA3B5;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .nav-item .nav-icon {
+      font-size: 22px;
+      display: block;
+    }
+    .nav-item.active {
+      color: #E8B854;
+    }
+    .nav-item:hover {
+      color: #E8B854;
+    }
+
+    /* ===== MARKET HEADER ===== */
+    .market-header {
+      text-align: center;
+      padding: 6px 0;
+    }
+    .market-header h2 {
+      color: #EDEFF3;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .market-header p {
+      color: #9AA3B5;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 209, 122, 0.12);
+      border: 1px solid rgba(0, 209, 122, 0.3);
+      border-radius: 40px;
+      padding: 4px 16px;
+      font-size: 12px;
+      color: #00D17A;
+      margin-top: 8px;
+    }
+    .live-badge i {
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ===== MARKET STATS ===== */
+    .market-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-item {
+      background: #0B0E14;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid #232938;
+    }
+    .stat-item .stat-label {
+      font-size: 11px;
+      color: #9AA3B5;
+    }
+    .stat-item .stat-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: #EDEFF3;
+      margin-top: 2px;
+    }
+    .stat-item .stat-value.gold {
+      color: #E8B854;
+    }
+    .stat-item .stat-value.green {
+      color: #00D17A;
+    }
+
+    /* ===== FEATURED COINS ===== */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .featured-card {
+      background: #0B0E14;
+      border: 1px solid #232938;
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .featured-card:hover {
+      border-color: #E8B854;
+      transform: translateY(-3px);
+    }
+    .featured-card .fc-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .featured-card .fc-logo img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+    .featured-card .fc-symbol {
+      font-size: 14px;
+      font-weight: 700;
+      color: #EDEFF3;
+    }
+    .featured-card .fc-name {
+      font-size: 11px;
+      color: #9AA3B5;
+    }
+    .featured-card .fc-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: #EDEFF3;
+      margin-top: 6px;
+    }
+    .featured-card .fc-change {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .featured-card .fc-change.positive {
+      color: #00D17A;
+    }
+    .featured-card .fc-change.negative {
+      color: #FF4D5E;
+    }
+    .featured-card .fc-btn {
+      margin-top: 10px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.3s;
+      background: linear-gradient(135deg, #E8B854, #F5A623);
+      color: #0B0E14;
+      width: 100%;
+    }
+    .featured-card .fc-btn:hover {
+      transform: scale(1.04);
+      opacity: 0.9;
+    }
+    .featured-card .fc-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ===== SEARCH ===== */
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #0B0E14;
+      border: 1px solid #232938;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      transition: 0.3s;
+    }
+    .search-box:focus-within {
+      border-color: #E8B854;
+      box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.15);
+    }
+    .search-box i {
+      color: #9AA3B5;
+      font-size: 16px;
+      margin-right: 12px;
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      color: #EDEFF3;
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+    }
+    .search-box input::placeholder {
+      color: #5a6478;
+    }
+
+    /* ===== COIN LIST ===== */
+    .coin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .coin-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 12px;
+      border: 1px solid #232938;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .coin-item:hover {
+      border-color: #E8B854;
+      background: rgba(232, 184, 84, 0.05);
+      transform: translateX(4px);
+    }
+    .coin-item .coin-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .coin-item .coin-left img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+    .coin-item .coin-left .coin-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .coin-item .coin-left .coin-info .coin-symbol {
+      font-weight: 700;
+      font-size: 14px;
+      color: #EDEFF3;
+    }
+    .coin-item .coin-left .coin-info .coin-name {
+      font-size: 11px;
+      color: #9AA3B5;
+    }
+    .coin-item .coin-right {
+      text-align: right;
+    }
+    .coin-item .coin-right .coin-price {
+      font-weight: 700;
+      font-size: 14px;
+      color: #EDEFF3;
+    }
+    .coin-item .coin-right .coin-change {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .coin-item .coin-right .coin-change.positive {
+      color: #00D17A;
+    }
+    .coin-item .coin-right .coin-change.negative {
+      color: #FF4D5E;
+    }
+    .coin-item .coin-right .coin-trade-btn {
+      margin-top: 4px;
+      padding: 4px 12px;
+      border: none;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 11px;
+      cursor: pointer;
+      transition: 0.3s;
+      background: linear-gradient(135deg, #E8B854, #F5A623);
+      color: #0B0E14;
+    }
+    .coin-item .coin-right .coin-trade-btn:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    /* ===== SECTION HEADER ===== */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .section-header h4 {
+      color: #EDEFF3;
+      font-size: 15px;
+    }
+    .section-header .view-all {
+      color: #E8B854;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .section-header .view-all:hover {
+      opacity: 0.7;
+    }
+
+    /* ===== TOAST ===== */
+    .toast-msg {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 14px 24px;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      z-index: 9999;
+      max-width: 90%;
+      text-align: center;
+      animation: slideUp 0.4s ease-out;
+      white-space: pre-line;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      .glass-card {
+        padding: 16px;
+        margin: 8px 10px;
+      }
+      .market-stats {
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 6px;
+      }
+      .stat-item {
+        padding: 8px;
+      }
+      .stat-item .stat-value {
+        font-size: 12px;
+      }
+      .featured-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+      }
+      .featured-card {
+        padding: 12px 8px;
+      }
+      .featured-card .fc-logo {
+        width: 36px;
+        height: 36px;
+      }
+      .featured-card .fc-logo img {
+        width: 26px;
+        height: 26px;
+      }
+      .featured-card .fc-price {
+        font-size: 15px;
+      }
+      .featured-card .fc-btn {
+        font-size: 11px;
+        padding: 6px 12px;
+      }
+      .coin-item {
+        padding: 10px 12px;
+      }
+      .coin-item .coin-left img {
+        width: 28px;
+        height: 28px;
+      }
+      .coin-item .coin-left .coin-info .coin-symbol {
+        font-size: 13px;
+      }
+      .coin-item .coin-right .coin-price {
+        font-size: 13px;
+      }
+      .coin-item .coin-right .coin-trade-btn {
+        font-size: 10px;
+        padding: 3px 10px;
+      }
+      .back-btn {
+        font-size: 12px;
+        padding: 4px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== TOP HEADER ===== -->
+  <div class="top-header">
+    <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+    <div class="header-icons">
+      <!-- Back Button -->
+      <button class="back-btn" onclick="goHome()">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <span onclick="location.href='notifications.html'" title="Notifications">🔔</span>
+      <span onclick="location.href='profile.html'" title="Profile">👤</span>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- MARKETS PAGE -->
+  <!-- ========================================================== -->
+
+  <!-- ===== MARKET OVERVIEW ===== -->
+  <div class="glass-card">
+    <div class="market-header">
+      <h2>📊 Live Markets</h2>
+      <p>Real-time prices &amp; market data</p>
+      <div class="live-badge">
+        <i class="fas fa-circle"></i> Streaming Live
+      </div>
+    </div>
+
+    <!-- ===== MARKET STATS ===== -->
+    <div class="market-stats">
+      <div class="stat-item">
+        <div class="stat-label">Total Market Cap</div>
+        <div class="stat-value gold" id="marketCap">$2.85T</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">24h Volume</div>
+        <div class="stat-value green" id="marketVolume">$48.2B</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">BTC Dominance</div>
+        <div class="stat-value" id="btcDominance">52.4%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- FEATURED COINS: BTC, ETH, GOLD (With Trade Now) -->
+  <!-- ========================================================== -->
+  <div class="glass-card">
+    <div class="section-header">
+      <h4>⭐ Featured Assets</h4>
+      <span class="view-all" onclick="showToast('📊 Showing featured assets', '#E8B854')">View All</span>
+    </div>
+    <div class="featured-grid" id="featuredGrid">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- ALL COINS -->
+  <!-- ========================================================== -->
+  <div class="glass-card">
+    <div class="section-header">
+      <h4>💰 All Cryptocurrencies</h4>
+      <span class="view-all" onclick="showToast('📊 Showing all coins', '#E8B854')">View All</span>
+    </div>
+
+    <!-- Search -->
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Search coin..." oninput="searchCoins()" />
+    </div>
+
+    <div class="coin-list" id="allCoins">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- BOTTOM NAVIGATION -->
+  <!-- ========================================================== -->
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="location.href='index.html'">
+      <span class="nav-icon">🏠</span>Home
+    </div>
+    <div class="nav-item active" onclick="location.href='markets.html'">
+      <span class="nav-icon">📊</span>Markets
+    </div>
+    <div class="nav-item" onclick="location.href='trade.html'">
+      <span class="nav-icon">⚡</span>Trade
+    </div>
+    <div class="nav-item" onclick="location.href='wallet.html'">
+      <span class="nav-icon">💰</span>Wallet
+    </div>
+    <div class="nav-item" onclick="location.href='funds.html'">
+      <span class="nav-icon">💳</span>Funds
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- JAVASCRIPT -->
+  <!-- ========================================================== -->
+  <script>
+    // ============================================================
+    //  FIREBASE CONFIG
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyB__QV3x6PW9LcnIj8051LAU1BSO__Djvg",
+      authDomain: "sprakx-trading.firebaseapp.com",
+      projectId: "sprakx-trading",
+      storageBucket: "sprakx-trading.firebasestorage.app",
+      messagingSenderId: "104560124921",
+      appId: "1:104560124921:web:48b449fd88386c801ad328"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    // ============================================================
+    //  GO HOME
+    // ============================================================
+    function goHome() {
+      showToast('🏠 Going back to Home...', '#E8B854');
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 400);
+    }
+
+    // ============================================================
+    //  COIN DATA
+    // ============================================================
+    const COINS = [
+      { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png', price: 59937.00, change: 0.37, color: '#F7931A' },
+      { id: 'ethereum', symbol: 'ETH', name: 'Ethereum', logo: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png', price: 1575.38, change: 0.46, color: '#627EEA' },
+      { id: 'gold', symbol: 'XAU', name: 'Gold', logo: 'https://img.icons8.com/color/48/gold-bars.png', price: 1950.00, change: 0.30, color: '#E8B854' },
+      { id: 'binancecoin', symbol: 'BNB', name: 'BNB', logo: 'https://assets.coingecko.com/coins/images/825/small/bnb.png', price: 567.39, change: 1.42, color: '#F3BA2F' },
+      { id: 'solana', symbol: 'SOL', name: 'Solana', logo: 'https://assets.coingecko.com/coins/images/4128/small/solana.png', price: 71.72, change: 6.98, color: '#9945FF' },
+      { id: 'ripple', symbol: 'XRP', name: 'XRP', logo: 'https://assets.coingecko.com/coins/images/44/small/xrp.png', price: 1.0450, change: 0.50, color: '#00AAE4' },
+      { id: 'cardano', symbol: 'ADA', name: 'Cardano', logo: 'https://assets.coingecko.com/coins/images/975/small/cardano.png', price: 0.14707, change: 2.70, color: '#0033AD' },
+      { id: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin', logo: 'https://assets.coingecko.com/coins/images/5/small/dogecoin.png', price: 0.07550, change: 1.30, color: '#C2A633' },
+      { id: 'litecoin', symbol: 'LTC', name: 'Litecoin', logo: 'https://assets.coingecko.com/coins/images/2/small/litecoin.png', price: 41.85, change: 2.08, color: '#345D9D' },
+      { id: 'ethereum-classic', symbol: 'ETC', name: 'Ethereum Classic', logo: 'https://assets.coingecko.com/coins/images/453/small/ethereum-classic.png', price: 7.23, change: 2.78, color: '#3D3D3D' },
+      { id: 'polkadot', symbol: 'DOT', name: 'Polkadot', logo: 'https://assets.coingecko.com/coins/images/12171/small/polkadot.png', price: 3.42, change: 3.15, color: '#E6007A' },
+      { id: 'chainlink', symbol: 'LINK', name: 'Chainlink', logo: 'https://assets.coingecko.com/coins/images/877/small/chainlink.png', price: 12.45, change: 1.87, color: '#2A5ADA' },
+      { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', logo: 'https://assets.coingecko.com/coins/images/12559/small/avalanche.png', price: 22.56, change: 4.20, color: '#E84142' },
+      { id: 'shiba-inu', symbol: 'SHIB', name: 'Shiba Inu', logo: 'https://assets.coingecko.com/coins/images/11939/small/shiba.png', price: 0.000021, change: 3.50, color: '#FF6100' },
+      { id: 'tron', symbol: 'TRX', name: 'TRON', logo: 'https://assets.coingecko.com/coins/images/1094/small/tron.png', price: 0.1124, change: 1.05, color: '#EF0027' },
+      { id: 'silver', symbol: 'XAG', name: 'Silver', logo: 'https://img.icons8.com/color/48/silver-ingot.png', price: 23.50, change: 0.80, color: '#C0C0C0' },
+    ];
+
+    // Featured coins (BTC, ETH, Gold)
+    const FEATURED_IDS = ['bitcoin', 'ethereum', 'gold'];
+
+    // ============================================================
+    //  GO TO TRADE PAGE WITH SELECTED COIN
+    // ============================================================
+    function goToTrade(coinId) {
+      const coin = COINS.find(c => c.id === coinId);
+      if (!coin) return;
+
+      localStorage.setItem('selectedCoin', JSON.stringify({
+        id: coin.id,
+        symbol: coin.symbol,
+        name: coin.name,
+        logo: coin.logo,
+        price: coin.price,
+        change: coin.change
+      }));
+
+      showToast(`🚀 Redirecting to ${coin.symbol} Trade...`, '#E8B854');
+
+      setTimeout(() => {
+        window.location.href = `trade.html?coin=${coin.id}`;
+      }, 600);
+    }
+
+    // ============================================================
+    //  RENDER FEATURED COINS
+    // ============================================================
+    function renderFeatured() {
+      const container = document.getElementById('featuredGrid');
+      container.innerHTML = '';
+
+      const featured = COINS.filter(c => FEATURED_IDS.includes(c.id));
+
+      featured.forEach(coin => {
+        const changeClass = coin.change >= 0 ? 'positive' : 'negative';
+        const changeSign = coin.change >= 0 ? '+' : '';
+        const priceDisplay = coin.price < 1 ? coin.price.toFixed(6) : coin.price.toFixed(2);
+
+        const card = document.createElement('div');
+        card.className = 'featured-card';
+        card.innerHTML = `
+          <div class="fc-logo" style="background:${coin.color}20;">
+            <img src="${coin.logo}" alt="${coin.symbol}" />
+          </div>
+          <div class="fc-symbol">${coin.symbol}</div>
+          <div class="fc-name">${coin.name}</div>
+          <div class="fc-price">$${priceDisplay}</div>
+          <div class="fc-change ${changeClass}">${changeSign}${coin.change.toFixed(2)}%</div>
+          <button class="fc-btn" onclick="event.stopPropagation(); goToTrade('${coin.id}')">
+            <i class="fas fa-bolt"></i> Trade Now
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ============================================================
+    //  RENDER ALL COINS
+    // ============================================================
+    function renderCoinList(containerId, coins) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      coins.forEach(coin => {
+        const changeClass = coin.change >= 0 ? 'positive' : 'negative';
+        const changeSign = coin.change >= 0 ? '+' : '';
+        const priceDisplay = coin.price < 1 ? coin.price.toFixed(6) : coin.price.toFixed(2);
+
+        const item = document.createElement('div');
+        item.className = 'coin-item';
+        item.innerHTML = `
+          <div class="coin-left" onclick="goToTrade('${coin.id}')">
+            <img src="${coin.logo}" alt="${coin.symbol}" />
+            <div class="coin-info">
+              <div class="coin-symbol">${coin.symbol}</div>
+              <div class="coin-name">${coin.name}</div>
+            </div>
+          </div>
+          <div class="coin-right">
+            <div class="coin-price">$${priceDisplay}</div>
+            <div class="coin-change ${changeClass}">${changeSign}${coin.change.toFixed(2)}%</div>
+            <button class="coin-trade-btn" onclick="event.stopPropagation(); goToTrade('${coin.id}')">
+              <i class="fas fa-bolt"></i> Trade
+            </button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // ============================================================
+    //  SEARCH COINS
+    // ============================================================
+    function searchCoins() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = COINS.filter(coin =>
+        coin.symbol.toLowerCase().includes(query) ||
+        coin.name.toLowerCase().includes(query)
+      );
+      renderCoinList('allCoins', filtered);
+    }
+
+    // ============================================================
+    //  FETCH LIVE PRICES
+    // ============================================================
+    async function fetchLivePrices() {
+      try {
+        const ids = COINS.filter(c => c.id !== 'gold' && c.id !== 'silver').map(c => c.id).join(',');
+        const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        COINS.forEach(coin => {
+          if (coin.id === 'gold') {
+            coin.price = 1950 + (Math.random() - 0.5) * 20;
+            coin.change = 0.30 + (Math.random() - 0.5) * 0.8;
+          } else if (coin.id === 'silver') {
+            coin.price = 23.50 + (Math.random() - 0.5) * 1.5;
+            coin.change = 0.80 + (Math.random() - 0.5) * 1.5;
+          } else if (data[coin.id]) {
+            coin.price = data[coin.id].usd || coin.price;
+            coin.change = data[coin.id].usd_24h_change || coin.change;
+          }
+        });
+
+        renderFeatured();
+        renderCoinList('allCoins', COINS);
+
+        const totalCap = 2.85 + (Math.random() - 0.5) * 0.5;
+        const volume = 48.2 + (Math.random() - 0.5) * 10;
+        const dominance = 52.4 + (Math.random() - 0.5) * 3;
+        document.getElementById('marketCap').textContent = `$${totalCap.toFixed(2)}T`;
+        document.getElementById('marketVolume').textContent = `$${volume.toFixed(1)}B`;
+        document.getElementById('btcDominance').textContent = `${dominance.toFixed(1)}%`;
+
+      } catch (e) {
+        console.warn('Price fetch error, using mock data:', e);
+        renderFeatured();
+        renderCoinList('allCoins', COINS);
+      }
+    }
+
+    // ============================================================
+    //  TOAST
+    // ============================================================
+    function showToast(msg, color = '#00D17A') {
+      const existing = document.querySelector('.toast-msg');
+      if (existing) existing.remove();
+
+      const toast = document.createElement('div');
+      toast.className = 'toast-msg';
+      toast.style.cssText = `
+        background: ${color};
+        color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+      `;
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = '0.4s';
+        setTimeout(() => toast.remove(), 400);
+      }, 4000);
+    }
+
+    // ============================================================
+    //  INIT
+    // ============================================================
+    fetchLivePrices();
+    setInterval(fetchLivePrices, 15000);
+
+    console.log('📊 SPARKX Markets Page Loaded');
+    console.log('⭐ Featured: BTC, ETH, Gold (With Trade Now)');
+    console.log('🪙 Total Coins:', COINS.length);
+    console.log('🔄 Auto-refresh: 15 seconds');
+    console.log('🔗 Trade Now → Trade Page Navigation Active');
+    console.log('🔙 Back Button → Home Page Navigation Active');
+  </script>
+
+</body>
+</html>

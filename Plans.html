@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPARKX - Plans</title>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    /* ===== ALL STYLES SAME AS BEFORE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: #0B0E14;
+      color: #EDEFF3;
+      padding-bottom: 70px;
+      min-height: 100vh;
+    }
+    .top-header {
+      background: #0B0E14;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #232938;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #E8B854, #F5A623);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo i {
+      -webkit-text-fill-color: initial;
+      color: #E8B854;
+      margin-right: 4px;
+    }
+    .header-icons {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .header-icons span {
+      font-size: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: #9AA3B5;
+    }
+    .header-icons span:hover {
+      color: #E8B854;
+    }
+    .back-btn {
+      background: transparent;
+      border: 1px solid #232938;
+      border-radius: 40px;
+      padding: 6px 16px;
+      color: #9AA3B5;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .back-btn:hover {
+      border-color: #E8B854;
+      color: #EDEFF3;
+      background: rgba(232, 184, 84, 0.05);
+    }
+    .back-btn i {
+      font-size: 14px;
+    }
+    .glass-card {
+      background: #11151D;
+      border: 1px solid #232938;
+      border-radius: 16px;
+      padding: 20px;
+      margin: 12px 16px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0B0E14;
+      border-top: 1px solid #232938;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 999;
+    }
+    .nav-item {
+      text-align: center;
+      font-size: 10px;
+      color: #9AA3B5;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .nav-item .nav-icon {
+      font-size: 22px;
+      display: block;
+    }
+    .nav-item.active {
+      color: #E8B854;
+    }
+    .nav-item:hover {
+      color: #E8B854;
+    }
+    .plans-header {
+      text-align: center;
+      padding: 6px 0;
+    }
+    .plans-header h2 {
+      color: #EDEFF3;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .plans-header p {
+      color: #9AA3B5;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .section-tabs {
+      display: flex;
+      gap: 6px;
+      background: #0B0E14;
+      border-radius: 10px;
+      padding: 4px;
+      margin: 12px 0 16px;
+      border: 1px solid #232938;
+      flex-wrap: wrap;
+    }
+    .section-tabs .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #9AA3B5;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.3s;
+      min-width: 100px;
+    }
+    .section-tabs .tab-btn.active {
+      background: #232938;
+      color: #EDEFF3;
+    }
+    .section-tabs .tab-btn:hover {
+      color: #EDEFF3;
+    }
+    .search-dropdown {
+      position: relative;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .search-dropdown input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #232938;
+      background: #0B0E14;
+      color: #EDEFF3;
+      font-size: 14px;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .search-dropdown input:focus {
+      border-color: #E8B854;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.15);
+    }
+    .search-dropdown input::placeholder {
+      color: #5a6478;
+    }
+    .search-dropdown .dropdown-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #11151D;
+      border: 1px solid #232938;
+      border-radius: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 999;
+      display: none;
+      margin-top: 4px;
+    }
+    .search-dropdown .dropdown-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .search-dropdown .dropdown-list::-webkit-scrollbar-track {
+      background: #0B0E14;
+      border-radius: 10px;
+    }
+    .search-dropdown .dropdown-list::-webkit-scrollbar-thumb {
+      background: #E8B854;
+      border-radius: 10px;
+    }
+    .search-dropdown .dropdown-list .item {
+      padding: 10px 14px;
+      cursor: pointer;
+      color: #9AA3B5;
+      font-size: 14px;
+      border-bottom: 1px solid #232938;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-dropdown .dropdown-list .item:hover {
+      background: #1a1f2a;
+      color: #EDEFF3;
+    }
+    .search-dropdown .dropdown-list .item:last-child {
+      border-bottom: none;
+    }
+    .search-dropdown.open .dropdown-list {
+      display: block;
+    }
+    .plans-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .plan-card {
+      background: #0B0E14;
+      border: 1px solid #232938;
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+      transition: 0.3s;
+      position: relative;
+    }
+    .plan-card:hover {
+      border-color: #E8B854;
+      transform: translateY(-4px);
+    }
+    .plan-card.popular {
+      border-color: #E8B854;
+      box-shadow: 0 0 30px rgba(232, 184, 84, 0.08);
+    }
+    .plan-card .popular-badge {
+      position: absolute;
+      top: -10px;
+      right: 10px;
+      background: linear-gradient(135deg, #E8B854, #F5A623);
+      color: #0B0E14;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 40px;
+      text-transform: uppercase;
+    }
+    .plan-card .plan-icon {
+      font-size: 30px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .plan-card .plan-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #EDEFF3;
+    }
+    .plan-card .plan-price {
+      font-size: 20px;
+      font-weight: 700;
+      color: #E8B854;
+      margin: 4px 0;
+    }
+    .plan-card .plan-price .currency {
+      font-size: 14px;
+      color: #9AA3B5;
+    }
+    .plan-card .plan-duration {
+      font-size: 12px;
+      color: #9AA3B5;
+      margin-bottom: 6px;
+    }
+    .plan-card .plan-return {
+      font-size: 16px;
+      font-weight: 700;
+      color: #00D17A;
+      margin: 4px 0;
+    }
+    .plan-card .plan-risk {
+      font-size: 12px;
+      padding: 2px 12px;
+      border-radius: 40px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .plan-card .plan-risk.low {
+      background: rgba(0, 209, 122, 0.12);
+      color: #00D17A;
+    }
+    .plan-card .plan-risk.medium {
+      background: rgba(232, 184, 84, 0.12);
+      color: #E8B854;
+    }
+    .plan-card .plan-risk.high {
+      background: rgba(255, 77, 94, 0.12);
+      color: #FF4D5E;
+    }
+    .plan-card .plan-features {
+      list-style: none;
+      text-align: left;
+      margin: 6px 0 10px;
+    }
+    .plan-card .plan-features li {
+      font-size: 12px;
+      color: #9AA3B5;
+      padding: 2px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .plan-card .plan-features li i {
+      color: #00D17A;
+      font-size: 12px;
+      width: 16px;
+    }
+    .plan-card .plan-btn {
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.3s;
+      background: linear-gradient(135deg, #E8B854, #F5A623);
+      color: #0B0E14;
+    }
+    .plan-card .plan-btn:hover {
+      transform: scale(1.03);
+      opacity: 0.9;
+    }
+    .plan-card .plan-btn:active {
+      transform: scale(0.97);
+    }
+    .plan-card .plan-type {
+      font-size: 11px;
+      color: #E8B854;
+      background: rgba(232, 184, 84, 0.1);
+      padding: 2px 10px;
+      border-radius: 40px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    /* ===== COMPANY DETAIL ===== */
+    .company-detail {
+      background: #0B0E14;
+      border: 1px solid #232938;
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 16px;
+      display: none;
+    }
+    .company-detail.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .company-detail .cd-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .company-detail .cd-header .cd-icon {
+      font-size: 48px;
+    }
+    .company-detail .cd-header .cd-info h3 {
+      font-size: 20px;
+      color: #EDEFF3;
+    }
+    .company-detail .cd-header .cd-info p {
+      color: #9AA3B5;
+      font-size: 14px;
+    }
+    .company-detail .cd-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .company-detail .cd-stats .stat {
+      background: #11151D;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid #232938;
+    }
+    .company-detail .cd-stats .stat .label {
+      font-size: 11px;
+      color: #9AA3B5;
+    }
+    .company-detail .cd-stats .stat .value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #EDEFF3;
+      margin-top: 2px;
+    }
+    .company-detail .cd-stats .stat .value.green {
+      color: #00D17A;
+    }
+    .company-detail .cd-stats .stat .value.gold {
+      color: #E8B854;
+    }
+    .company-detail .cd-about {
+      color: #9AA3B5;
+      font-size: 14px;
+      line-height: 1.8;
+      margin: 12px 0;
+      padding: 12px;
+      background: #11151D;
+      border-radius: 10px;
+      border-left: 3px solid #E8B854;
+    }
+    .company-detail .cd-about strong {
+      color: #EDEFF3;
+    }
+    .company-detail .cd-monthly {
+      background: #11151D;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #232938;
+      margin: 10px 0;
+    }
+    .company-detail .cd-monthly .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #232938;
+    }
+    .company-detail .cd-monthly .row:last-child {
+      border-bottom: none;
+    }
+    .company-detail .cd-monthly .row .label {
+      color: #9AA3B5;
+      font-size: 13px;
+    }
+    .company-detail .cd-monthly .row .value {
+      color: #EDEFF3;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .company-detail .cd-monthly .row .value.green {
+      color: #00D17A;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background: #11151D;
+      border: 1px solid #232938;
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 460px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalIn 0.3s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal .modal-header h3 {
+      color: #EDEFF3;
+      font-size: 20px;
+    }
+    .modal .modal-header .close-btn {
+      background: none;
+      border: none;
+      color: #9AA3B5;
+      font-size: 24px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .modal .modal-header .close-btn:hover {
+      color: #FF4D5E;
+    }
+    .modal .modal-body {
+      color: #9AA3B5;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .modal .modal-body .highlight {
+      color: #E8B854;
+      font-weight: 700;
+    }
+    .modal .modal-body .success-icon {
+      font-size: 60px;
+      display: block;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .modal .modal-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      background: #232938;
+      color: #9AA3B5;
+      margin-top: 12px;
+    }
+    .modal .modal-btn:hover {
+      background: #2d2d44;
+    }
+
+    /* ===== LIVE CHAT BUTTON ===== */
+    .live-chat-btn {
+      padding: 10px 30px;
+      border: none;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #00D17A, #00b86a);
+      color: #0B0E14;
+      transition: 0.3s;
+    }
+    .live-chat-btn:hover {
+      transform: scale(1.04);
+      opacity: 0.9;
+    }
+
+    /* ===== TOAST ===== */
+    .toast-msg {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 14px 24px;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      z-index: 9999;
+      max-width: 90%;
+      text-align: center;
+      animation: slideUp 0.4s ease-out;
+      white-space: pre-line;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      .glass-card {
+        padding: 16px;
+        margin: 8px 10px;
+      }
+      .plans-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .plan-card {
+        padding: 14px 12px;
+      }
+      .plan-card .plan-price {
+        font-size: 18px;
+      }
+      .back-btn {
+        font-size: 12px;
+        padding: 4px 12px;
+      }
+      .section-tabs .tab-btn {
+        font-size: 11px;
+        padding: 8px;
+        flex: 1 1 45%;
+      }
+      .company-detail .cd-stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      .company-detail .cd-header {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+    @media (min-width: 481px) and (max-width: 768px) {
+      .plans-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .company-detail .cd-stats {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== TOP HEADER ===== -->
+  <div class="top-header">
+    <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+    <div class="header-icons">
+      <button class="back-btn" onclick="goHome()">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <span onclick="location.href='notifications.html'" title="Notifications">🔔</span>
+      <span onclick="location.href='profile.html'" title="Profile">👤</span>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- PLANS PAGE -->
+  <!-- ========================================================== -->
+
+  <div class="glass-card">
+    <div class="plans-header">
+      <h2>📋 Choose Your Plan</h2>
+      <p>Select from Short-Term Trading or Long-Term Investment plans</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="section-tabs">
+      <button class="tab-btn active" onclick="switchTab('trading')" id="tabTrading">📈 Short-Term Trading</button>
+      <button class="tab-btn" onclick="switchTab('investment')" id="tabInvestment">🏢 Long-Term Investment</button>
+    </div>
+
+    <!-- Trading Plans -->
+    <div id="tradingPlans">
+      <div class="plans-grid" id="tradingGrid"></div>
+    </div>
+
+    <!-- Investment Plans -->
+    <div id="investmentPlans" style="display:none;">
+      <div class="search-dropdown" id="countryDropdown">
+        <input type="text" id="countrySearch" placeholder="🌍 Select or search country..." onclick="toggleDropdown()" oninput="filterCountries()" />
+        <div class="dropdown-list" id="countryList"></div>
+      </div>
+      <div class="plans-grid" id="investmentGrid"></div>
+
+      <!-- Company Detail -->
+      <div class="company-detail" id="companyDetail">
+        <div class="cd-header">
+          <span class="cd-icon" id="cdIcon">🏢</span>
+          <div class="cd-info">
+            <h3 id="cdName">Company Name</h3>
+            <p id="cdSymbol">SYM · <span id="cdCountry">Country</span></p>
+          </div>
+        </div>
+        <div class="cd-stats">
+          <div class="stat">
+            <div class="label">Investment</div>
+            <div class="value gold" id="cdInvestment">₹0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Shares</div>
+            <div class="value" id="cdShares">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Expected Return</div>
+            <div class="value green" id="cdReturn">0%</div>
+          </div>
+          <div class="stat">
+            <div class="label">Risk Level</div>
+            <div class="value" id="cdRisk">Low</div>
+          </div>
+          <div class="stat">
+            <div class="label">Monthly Profit</div>
+            <div class="value green" id="cdMonthly">0%</div>
+          </div>
+        </div>
+
+        <!-- ===== ABOUT COMPANY + ADDRESS ===== -->
+        <div class="cd-about" id="cdAbout">
+          <strong>🏢 About Company</strong><br />
+          <span id="cdDescription">Company description goes here...</span>
+          <br /><br />
+          <strong>📍 Company Address</strong><br />
+          <span id="cdAddress">Address will appear here...</span>
+        </div>
+
+        <div class="cd-monthly" id="cdMonthlyBox">
+          <div class="row">
+            <span class="label">📊 Your Investment</span>
+            <span class="value gold" id="cdMonthlyInvestment">₹0</span>
+          </div>
+          <div class="row">
+            <span class="label">📈 Monthly Profit (%)</span>
+            <span class="value green" id="cdMonthlyPercent">0%</span>
+          </div>
+          <div class="row">
+            <span class="label">💰 Monthly Profit</span>
+            <span class="value green" id="cdMonthlyAmount">₹0</span>
+          </div>
+          <div class="row">
+            <span class="label">⏱️ Duration</span>
+            <span class="value" id="cdMonthlyDuration">0 Months</span>
+          </div>
+        </div>
+
+        <!-- ===== ACTIONS ===== -->
+        <div id="cdActions" style="margin-top:12px;">
+          <div style="width:100%; text-align:center; padding:12px; background:#0B0E14; border-radius:10px; border:1px solid #232938;">
+            <p style="color:#9AA3B5; font-size:14px; margin-bottom:8px;">
+              📞 To buy shares of <strong style="color:#EDEFF3;" id="cdActionName">Company</strong>, 
+              contact our <strong style="color:#E8B854;">Customer Service</strong>
+            </p>
+            <button onclick="openLiveChat()" class="live-chat-btn">
+              💬 Live Chat Now
+            </button>
+            <button onclick="closeCompanyDetail()" style="padding:10px 30px; border:1px solid #232938; border-radius:40px; font-weight:600; font-size:14px; cursor:pointer; background:transparent; color:#9AA3B5; margin-left:8px;">
+              ✕ Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- SUBSCRIBE MODAL -->
+  <!-- ========================================================== -->
+  <div class="modal-overlay" id="subscribeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📋 Subscription</h3>
+        <button class="close-btn" onclick="closeSubscribeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- BOTTOM NAVIGATION -->
+  <!-- ========================================================== -->
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="location.href='index.html'">
+      <span class="nav-icon">🏠</span>Home
+    </div>
+    <div class="nav-item" onclick="location.href='markets.html'">
+      <span class="nav-icon">📊</span>Markets
+    </div>
+    <div class="nav-item" onclick="location.href='trade.html'">
+      <span class="nav-icon">⚡</span>Trade
+    </div>
+    <div class="nav-item" onclick="location.href='wallet.html'">
+      <span class="nav-icon">💰</span>Wallet
+    </div>
+    <div class="nav-item active" onclick="location.href='plans.html'">
+      <span class="nav-icon">📋</span>Plans
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- JAVASCRIPT -->
+  <!-- ========================================================== -->
+  <script>
+    // ============================================================
+    //  FIREBASE CONFIG
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyB__QV3x6PW9LcnIj8051LAU1BSO__Djvg",
+      authDomain: "sprakx-trading.firebaseapp.com",
+      projectId: "sprakx-trading",
+      storageBucket: "sprakx-trading.firebasestorage.app",
+      messagingSenderId: "104560124921",
+      appId: "1:104560124921:web:48b449fd88386c801ad328"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    // ============================================================
+    //  COUNTRIES
+    // ============================================================
+    const COUNTRIES = [
+      { name: '🇮🇳 India', code: 'in' },
+      { name: '🇺🇸 United States', code: 'us' },
+      { name: '🇦🇪 UAE', code: 'ae' },
+      { name: '🇸🇦 Saudi Arabia', code: 'sa' },
+      { name: '🇬🇧 United Kingdom', code: 'uk' },
+      { name: '🇯🇵 Japan', code: 'jp' },
+      { name: '🇩🇪 Germany', code: 'de' },
+      { name: '🇫🇷 France', code: 'fr' },
+      { name: '🇸🇬 Singapore', code: 'sg' },
+      { name: '🇨🇦 Canada', code: 'ca' },
+      { name: '🇦🇺 Australia', code: 'au' },
+      { name: '🇨🇳 China', code: 'cn' },
+    ];
+
+    // ============================================================
+    //  CURRENCY CONFIG
+    // ============================================================
+    const CURRENCY_CONFIG = {
+      in: { symbol: '₹', code: 'INR', minAmount: 100000, label: 'Lakh' },
+      us: { symbol: '$', code: 'USD', minAmount: 1000, label: 'Thousand' },
+      ae: { symbol: 'د.إ', code: 'AED', minAmount: 3670, label: 'Thousand' },
+      sa: { symbol: '﷼', code: 'SAR', minAmount: 3750, label: 'Thousand' },
+      uk: { symbol: '£', code: 'GBP', minAmount: 800, label: 'Thousand' },
+      jp: { symbol: '¥', code: 'JPY', minAmount: 150000, label: 'Thousand' },
+      de: { symbol: '€', code: 'EUR', minAmount: 920, label: 'Thousand' },
+      fr: { symbol: '€', code: 'EUR', minAmount: 920, label: 'Thousand' },
+      sg: { symbol: 'S$', code: 'SGD', minAmount: 1350, label: 'Thousand' },
+      ca: { symbol: 'C$', code: 'CAD', minAmount: 1350, label: 'Thousand' },
+      au: { symbol: 'A$', code: 'AUD', minAmount: 1500, label: 'Thousand' },
+      cn: { symbol: '¥', code: 'CNY', minAmount: 7200, label: 'Thousand' },
+    };
+
+    // ============================================================
+    //  TRADING PLANS
+    // ============================================================
+    const TRADING_PLANS = [
+      { id: 't1', name: 'Bronze', icon: '🥉', price: 500, duration: '3 Days', trades: '1 Trade/Day', return: '5-10%', features: ['1 Trade per Day', 'Basic Charts', 'Live Price Updates', '24/7 Live Chat Support'] },
+      { id: 't2', name: 'Silver', icon: '🥈', price: 1000, duration: '5 Days', trades: '2 Trades/Day', return: '10-15%', features: ['2 Trades per Day', 'Advanced Charts', 'Live Price Updates', '24/7 Live Chat Support', 'Email Support'] },
+      { id: 't3', name: 'Gold', icon: '🥇', price: 2500, duration: '7 Days', trades: '3 Trades/Day', return: '15-20%', features: ['3 Trades per Day', 'Advanced Charts', 'Technical Indicators', '24/7 Live Chat Support', 'Priority Email Support'] },
+      { id: 't4', name: 'Platinum', icon: '💎', price: 5000, duration: '10 Days', trades: '5 Trades/Day', return: '20-25%', features: ['5 Trades per Day', 'Advanced Charts', 'AI Trading Signals', '24/7 Live Chat Support', 'Priority Email Support'] },
+      { id: 't5', name: 'Diamond', icon: '👑', price: 10000, duration: '12 Days', trades: '7 Trades/Day', return: '25-30%', features: ['7 Trades per Day', 'Advanced Charts', 'AI Trading Signals', '24/7 Live Chat Support', 'Dedicated Account Manager'] },
+      { id: 't6', name: 'Ruby', icon: '💍', price: 25000, duration: '15 Days', trades: '10 Trades/Day', return: '30-35%', features: ['10 Trades per Day', 'Advanced Charts', 'AI Trading Signals', '24/7 Live Chat Support', 'Dedicated Account Manager', 'Custom Indicators'] },
+      { id: 't7', name: 'Emerald', icon: '🌿', price: 50000, duration: '20 Days', trades: '15 Trades/Day', return: '35-40%', features: ['15 Trades per Day', 'Advanced Charts', 'AI Trading Signals', '24/7 Live Chat Support', 'Dedicated Account Manager', 'Custom Indicators'] },
+      { id: 't8', name: 'Sapphire', icon: '💙', price: 75000, duration: '25 Days', trades: '20 Trades/Day', return: '40-45%', features: ['20 Trades per Day', 'Advanced Charts', 'AI Trading Signals', '24/7 Live Chat Support', 'Dedicated Account Manager', 'All Features Included'] },
+      { id: 't9', name: 'Onyx', icon: '⚫', price: 90000, duration: '28 Days', trades: '25 Trades/Day', return: '45-50%', features: ['25 Trades per Day', 'Advanced Charts', 'AI Trading Signals', '24/7 Live Chat Support', 'Dedicated Account Manager', 'VIP Access'] },
+      { id: 't10', name: 'Titanium', icon: '🪐', price: 100000, duration: '30 Days', trades: '30 Trades/Day', return: '50-60%', features: ['30 Trades per Day', 'Advanced Charts', 'AI Trading Signals', '24/7 Live Chat Support', 'Dedicated Account Manager', 'VIP Access', 'All Features Included'] },
+    ];
+
+    // ============================================================
+    //  INVESTMENT DATA (Global Companies - WITH ADDRESS)
+    // ============================================================
+    const INVESTMENT_DATA = {
+      in: {
+        country: '🇮🇳 India',
+        plans: [
+          { id: 'in1', name: 'Reliance Industries', icon: '🏭', symbol: 'RELIANCE', price: 100000, shares: '10 Shares', return: 18, risk: 'Low', duration: '12 Months', monthlyProfit: 1.5, about: 'Reliance Industries Limited is India\'s largest conglomerate. Founded by Dhirubhai Ambani in 1966, it has interests in petrochemicals, refining, oil & gas exploration, retail, and telecommunications (Jio).', address: 'Reliance Corporate Park, Ghansoli, Navi Mumbai, Maharashtra 400701, India' },
+          { id: 'in2', name: 'TCS', icon: '💻', symbol: 'TCS', price: 200000, shares: '5 Shares', return: 20, risk: 'Low', duration: '12 Months', monthlyProfit: 1.7, about: 'Tata Consultancy Services is India\'s largest IT services company and a pioneer in digital transformation.', address: 'TCS House, 9th Floor, Raveline Street, Fort, Mumbai, Maharashtra 400001, India' },
+          { id: 'in3', name: 'HDFC Bank', icon: '🏦', symbol: 'HDFCBANK', price: 500000, shares: '20 Shares', return: 22, risk: 'Low', duration: '15 Months', monthlyProfit: 1.8, about: 'HDFC Bank is India\'s largest private sector bank by assets.', address: 'HDFC Bank House, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013, India' },
+          { id: 'in4', name: 'Infosys', icon: '📊', symbol: 'INFY', price: 800000, shares: '15 Shares', return: 24, risk: 'Medium', duration: '18 Months', monthlyProfit: 2.0, about: 'Infosys is a global leader in consulting, technology, and outsourcing solutions.', address: 'Infosys Campus, Electronics City, Hosur Road, Bengaluru, Karnataka 560100, India' },
+          { id: 'in5', name: 'ICICI Bank', icon: '🏛️', symbol: 'ICICIBANK', price: 1200000, shares: '30 Shares', return: 26, risk: 'Low', duration: '20 Months', monthlyProfit: 2.2, about: 'ICICI Bank is one of India\'s leading private sector banks.', address: 'ICICI Bank Towers, Bandra-Kurla Complex, Mumbai, Maharashtra 400051, India' },
+          { id: 'in6', name: 'SBI', icon: '💰', symbol: 'SBIN', price: 2500000, shares: '50 Shares', return: 28, risk: 'Medium', duration: '24 Months', monthlyProfit: 2.3, about: 'State Bank of India is India\'s largest public sector bank.', address: 'SBI Corporate Centre, Madame Cama Road, Nariman Point, Mumbai, Maharashtra 400021, India' },
+          { id: 'in7', name: 'Adani Group', icon: '🌍', symbol: 'ADANI', price: 5000000, shares: '40 Shares', return: 35, risk: 'High', duration: '30 Months', monthlyProfit: 2.9, about: 'Adani Group is a diversified conglomerate with interests in ports, logistics, energy, mining, and infrastructure.', address: 'Adani Corporate House, Shantigram, Ahmedabad, Gujarat 382421, India' },
+          { id: 'in8', name: 'Tata Group', icon: '🏗️', symbol: 'TATA', price: 10000000, shares: '80 Shares', return: 30, risk: 'Medium', duration: '36 Months', monthlyProfit: 2.5, about: 'Tata Group is India\'s oldest and most respected conglomerate.', address: 'Tata Group, Bombay House, 24 Homi Mody Street, Fort, Mumbai, Maharashtra 400001, India' },
+        ]
+      },
+      us: {
+        country: '🇺🇸 United States',
+        plans: [
+          { id: 'us1', name: 'Apple Inc.', icon: '🍎', symbol: 'AAPL', price: 1000, shares: '25 Shares', return: 22, risk: 'Low', duration: '12 Months', monthlyProfit: 1.8, about: 'Apple Inc. is a multinational technology company headquartered in Cupertino, California.', address: 'One Apple Park Way, Cupertino, CA 95014, USA' },
+          { id: 'us2', name: 'Microsoft', icon: '💻', symbol: 'MSFT', price: 2000, shares: '30 Shares', return: 25, risk: 'Low', duration: '12 Months', monthlyProfit: 2.0, about: 'Microsoft Corporation is a global technology company.', address: 'One Microsoft Way, Redmond, WA 98052, USA' },
+          { id: 'us3', name: 'Tesla Inc.', icon: '🚗', symbol: 'TSLA', price: 5000, shares: '50 Shares', return: 35, risk: 'Medium', duration: '18 Months', monthlyProfit: 2.9, about: 'Tesla Inc. is an American electric vehicle and clean energy company.', address: '3500 Deer Creek Road, Palo Alto, CA 94304, USA' },
+          { id: 'us4', name: 'Google', icon: '🔍', symbol: 'GOOGL', price: 10000, shares: '40 Shares', return: 28, risk: 'Low', duration: '18 Months', monthlyProfit: 2.3, about: 'Google LLC is a multinational technology company focusing on search engine technology.', address: '1600 Amphitheatre Parkway, Mountain View, CA 94043, USA' },
+          { id: 'us5', name: 'Amazon', icon: '📦', symbol: 'AMZN', price: 20000, shares: '60 Shares', return: 30, risk: 'Medium', duration: '24 Months', monthlyProfit: 2.5, about: 'Amazon.com Inc. is a multinational technology company focusing on e-commerce.', address: '410 Terry Avenue North, Seattle, WA 98109, USA' },
+          { id: 'us6', name: 'Nvidia', icon: '🎮', symbol: 'NVDA', price: 50000, shares: '80 Shares', return: 40, risk: 'Medium', duration: '24 Months', monthlyProfit: 3.3, about: 'Nvidia Corporation is an American multinational technology company.', address: '2788 San Tomas Expressway, Santa Clara, CA 95051, USA' },
+          { id: 'us7', name: 'Meta', icon: '📱', symbol: 'META', price: 100000, shares: '100 Shares', return: 32, risk: 'Low', duration: '30 Months', monthlyProfit: 2.7, about: 'Meta Platforms Inc. is a multinational technology conglomerate.', address: '1 Hacker Way, Menlo Park, CA 94025, USA' },
+          { id: 'us8', name: 'Berkshire', icon: '🏛️', symbol: 'BRK.B', price: 200000, shares: '150 Shares', return: 20, risk: 'Low', duration: '36 Months', monthlyProfit: 1.7, about: 'Berkshire Hathaway is an American multinational conglomerate holding company.', address: '3555 Farnam Street, Omaha, NE 68131, USA' },
+        ]
+      },
+      ae: {
+        country: '🇦🇪 UAE',
+        plans: [
+          { id: 'ae1', name: 'Emirates NBD', icon: '🏦', symbol: 'EMIRATES', price: 3670, shares: '100 Shares', return: 18, risk: 'Low', duration: '12 Months', monthlyProfit: 1.5, about: 'Emirates NBD is a leading banking group in the Middle East.', address: 'Emirates NBD Headquarters, Baniyas Road, Deira, Dubai, UAE' },
+          { id: 'ae2', name: 'Emaar', icon: '🏗️', symbol: 'EMAAR', price: 9200, shares: '150 Shares', return: 22, risk: 'Low', duration: '12 Months', monthlyProfit: 1.8, about: 'Emaar Properties is a global real estate developer.', address: 'Emaar Business Park, Sheikh Zayed Road, Dubai, UAE' },
+          { id: 'ae3', name: 'DP World', icon: '🚢', symbol: 'DPW', price: 18350, shares: '200 Shares', return: 25, risk: 'Medium', duration: '18 Months', monthlyProfit: 2.0, about: 'DP World is a global logistics and port operator.', address: 'Jebel Ali Free Zone, Dubai, UAE' },
+          { id: 'ae4', name: 'ADNOC', icon: '🛢️', symbol: 'ADNOC', price: 36700, shares: '250 Shares', return: 28, risk: 'Low', duration: '18 Months', monthlyProfit: 2.3, about: 'Abu Dhabi National Oil Company (ADNOC) is a state-owned oil and gas company.', address: 'ADNOC Headquarters, Corniche Road, Abu Dhabi, UAE' },
+          { id: 'ae5', name: 'Etisalat', icon: '📡', symbol: 'ETISALAT', price: 91800, shares: '300 Shares', return: 24, risk: 'Low', duration: '24 Months', monthlyProfit: 2.0, about: 'Etisalat is a telecommunications company based in the UAE.', address: 'Etisalat Tower, Sheikh Zayed Road, Dubai, UAE' },
+        ]
+      },
+      sa: {
+        country: '🇸🇦 Saudi Arabia',
+        plans: [
+          { id: 'sa1', name: 'Saudi Aramco', icon: '🛢️', symbol: 'ARAMCO', price: 3750, shares: '50 Shares', return: 20, risk: 'Low', duration: '12 Months', monthlyProfit: 1.7, about: 'Saudi Aramco is the world\'s largest oil and gas company.', address: 'Saudi Aramco Headquarters, Dhahran, Eastern Province, Saudi Arabia' },
+          { id: 'sa2', name: 'Al Rajhi Bank', icon: '🏦', symbol: 'RAJHI', price: 7500, shares: '200 Shares', return: 22, risk: 'Low', duration: '15 Months', monthlyProfit: 1.8, about: 'Al Rajhi Bank is one of the largest Islamic banks in the world.', address: 'Al Rajhi Bank Tower, King Fahd Road, Riyadh, Saudi Arabia' },
+          { id: 'sa3', name: 'STC', icon: '📱', symbol: 'STC', price: 18750, shares: '300 Shares', return: 25, risk: 'Low', duration: '18 Months', monthlyProfit: 2.0, about: 'Saudi Telecom Company (STC) is a leading telecommunications provider.', address: 'STC Headquarters, King Saud Road, Riyadh, Saudi Arabia' },
+          { id: 'sa4', name: 'SABIC', icon: '🏭', symbol: 'SABIC', price: 37500, shares: '250 Shares', return: 28, risk: 'Medium', duration: '24 Months', monthlyProfit: 2.3, about: 'SABIC is a Saudi multinational chemical manufacturing company.', address: 'SABIC Headquarters, Riyadh, Saudi Arabia' },
+          { id: 'sa5', name: 'NEOM', icon: '🌆', symbol: 'NEOM', price: 75000, shares: '400 Shares', return: 35, risk: 'High', duration: '30 Months', monthlyProfit: 2.9, about: 'NEOM is a futuristic city project in Saudi Arabia.', address: 'NEOM City, Tabuk Province, Saudi Arabia' },
+        ]
+      },
+      uk: {
+        country: '🇬🇧 United Kingdom',
+        plans: [
+          { id: 'uk1', name: 'HSBC', icon: '🏦', symbol: 'HSBC', price: 800, shares: '100 Shares', return: 18, risk: 'Low', duration: '12 Months', monthlyProfit: 1.5, about: 'HSBC is one of the world\'s largest banking institutions.', address: '8 Canada Square, London E14 5HQ, United Kingdom' },
+          { id: 'uk2', name: 'Shell', icon: '🛢️', symbol: 'SHELL', price: 2000, shares: '150 Shares', return: 20, risk: 'Low', duration: '12 Months', monthlyProfit: 1.7, about: 'Shell is a global energy and petrochemical company.', address: 'Shell Centre, London SE1 7NA, United Kingdom' },
+          { id: 'uk3', name: 'BP', icon: '⛽', symbol: 'BP', price: 4000, shares: '200 Shares', return: 22, risk: 'Medium', duration: '18 Months', monthlyProfit: 1.8, about: 'BP is a British multinational oil and gas company.', address: '1 St James\'s Square, London SW1Y 4PD, United Kingdom' },
+          { id: 'uk4', name: 'AstraZeneca', icon: '💊', symbol: 'AZN', price: 8000, shares: '120 Shares', return: 25, risk: 'Low', duration: '18 Months', monthlyProfit: 2.0, about: 'AstraZeneca is a British-Swedish multinational pharmaceutical company.', address: '1 Francis Crick Avenue, Cambridge CB2 0AA, United Kingdom' },
+          { id: 'uk5', name: 'Unilever', icon: '🧴', symbol: 'ULVR', price: 20000, shares: '180 Shares', return: 24, risk: 'Low', duration: '24 Months', monthlyProfit: 2.0, about: 'Unilever is a British multinational consumer goods company.', address: '100 Victoria Embankment, London EC4Y 0DH, United Kingdom' },
+        ]
+      },
+      jp: {
+        country: '🇯🇵 Japan',
+        plans: [
+          { id: 'jp1', name: 'Toyota', icon: '🚗', symbol: 'TOYOTA', price: 150000, shares: '80 Shares', return: 18, risk: 'Low', duration: '12 Months', monthlyProfit: 1.5, about: 'Toyota is a Japanese multinational automotive manufacturer.', address: '1 Toyota-cho, Toyota City, Aichi Prefecture 471-8571, Japan' },
+          { id: 'jp2', name: 'Sony', icon: '🎮', symbol: 'SONY', price: 375000, shares: '100 Shares', return: 22, risk: 'Low', duration: '12 Months', monthlyProfit: 1.8, about: 'Sony is a Japanese multinational conglomerate.', address: '1-7-1 Konan, Minato-ku, Tokyo 108-0075, Japan' },
+          { id: 'jp3', name: 'SoftBank', icon: '💻', symbol: '9984', price: 750000, shares: '120 Shares', return: 28, risk: 'High', duration: '18 Months', monthlyProfit: 2.3, about: 'SoftBank is a Japanese multinational conglomerate holding company.', address: '1-9-1 Higashi-Shimbashi, Minato-ku, Tokyo 105-7322, Japan' },
+          { id: 'jp4', name: 'Nintendo', icon: '🎯', symbol: 'NTDOY', price: 1500000, shares: '150 Shares', return: 20, risk: 'Low', duration: '18 Months', monthlyProfit: 1.7, about: 'Nintendo is a Japanese multinational video game company.', address: '11-1 Hokotate-cho, Kamitoba, Minami-ku, Kyoto 601-8501, Japan' },
+          { id: 'jp5', name: 'Mitsubishi', icon: '🏗️', symbol: 'MBF', price: 3750000, shares: '200 Shares', return: 24, risk: 'Medium', duration: '24 Months', monthlyProfit: 2.0, about: 'Mitsubishi is a Japanese multinational conglomerate.', address: '2-3-1 Marunouchi, Chiyoda-ku, Tokyo 100-8252, Japan' },
+        ]
+      },
+      de: {
+        country: '🇩🇪 Germany',
+        plans: [
+          { id: 'de1', name: 'Volkswagen', icon: '🚗', symbol: 'VW', price: 920, shares: '50 Shares', return: 18, risk: 'Low', duration: '12 Months', monthlyProfit: 1.5, about: 'Volkswagen is a German multinational automotive manufacturer.', address: 'Volkswagen AG, Berliner Ring 2, 38440 Wolfsburg, Germany' },
+          { id: 'de2', name: 'Siemens', icon: '⚡', symbol: 'SIE', price: 2300, shares: '60 Shares', return: 20, risk: 'Low', duration: '12 Months', monthlyProfit: 1.7, about: 'Siemens is a German multinational conglomerate.', address: 'Werner-von-Siemens-Straße 1, 80333 Munich, Germany' },
+          { id: 'de3', name: 'SAP', icon: '💻', symbol: 'SAP', price: 4600, shares: '40 Shares', return: 22, risk: 'Low', duration: '15 Months', monthlyProfit: 1.8, about: 'SAP is a German multinational software company.', address: 'Dietmar-Hopp-Allee 16, 69190 Walldorf, Germany' },
+        ]
+      },
+      fr: {
+        country: '🇫🇷 France',
+        plans: [
+          { id: 'fr1', name: 'LVMH', icon: '👔', symbol: 'MC', price: 1380, shares: '20 Shares', return: 20, risk: 'Low', duration: '12 Months', monthlyProfit: 1.7, about: 'LVMH is a French multinational conglomerate, the world\'s largest luxury goods company.', address: '22 Avenue Montaigne, 75008 Paris, France' },
+          { id: 'fr2', name: 'TotalEnergies', icon: '🛢️', symbol: 'TTE', price: 2760, shares: '80 Shares', return: 22, risk: 'Low', duration: '12 Months', monthlyProfit: 1.8, about: 'TotalEnergies is a French multinational integrated energy company.', address: '2 Place Jean Millier, La Défense 6, 92400 Courbevoie, France' },
+        ]
+      },
+      sg: {
+        country: '🇸🇬 Singapore',
+        plans: [
+          { id: 'sg1', name: 'DBS Bank', icon: '🏦', symbol: 'DBS', price: 1350, shares: '100 Shares', return: 18, risk: 'Low', duration: '12 Months', monthlyProfit: 1.5, about: 'DBS Bank is a Singaporean multinational banking corporation.', address: '12 Marina Boulevard, Marina Bay Financial Centre Tower 3, Singapore 018982' },
+          { id: 'sg2', name: 'Singapore Airlines', icon: '✈️', symbol: 'SIA', price: 3380, shares: '80 Shares', return: 20, risk: 'Low', duration: '12 Months', monthlyProfit: 1.7, about: 'Singapore Airlines is the flag carrier of Singapore.', address: '25 Airline Road, Singapore 819829' },
+        ]
+      }
+    };
+
+    // ============================================================
+    //  STATE
+    // ============================================================
+    let currentCountry = 'in';
+    let selectedCompany = null;
+
+    // ============================================================
+    //  GO HOME
+    // ============================================================
+    function goHome() {
+      showToast('🏠 Going back to Home...', '#E8B854');
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 400);
+    }
+
+    // ============================================================
+    //  LIVE CHAT
+    // ============================================================
+    function openLiveChat() {
+      showToast(
+        `💬 Live Chat Opened!\n\n` +
+        `Our customer service team is ready to assist you.\n` +
+        `Please wait for a representative to connect.\n\n` +
+        `⏳ Estimated wait time: 1-2 minutes`,
+        '#00D17A'
+      );
+    }
+
+    // ============================================================
+    //  FORMAT PRICE WITH CURRENCY
+    // ============================================================
+    function formatPrice(price, countryCode) {
+      const config = CURRENCY_CONFIG[countryCode];
+      if (!config) return '$' + price.toLocaleString();
+
+      const symbol = config.symbol;
+      let formatted = price;
+
+      // For India, show in Lakhs/Crores
+      if (countryCode === 'in') {
+        if (price >= 10000000) {
+          return symbol + (price / 10000000).toFixed(2) + ' Cr';
+        } else if (price >= 100000) {
+          return symbol + (price / 100000).toFixed(2) + ' L';
+        }
+        return symbol + price.toLocaleString('en-IN');
+      }
+
+      // For other countries
+      if (price >= 1000000) {
+        return symbol + (price / 1000000).toFixed(2) + 'M';
+      } else if (price >= 1000) {
+        return symbol + (price / 1000).toFixed(1) + 'K';
+      }
+      return symbol + price.toLocaleString();
+    }
+
+    // ============================================================
+    //  SWITCH TAB
+    // ============================================================
+    function switchTab(tab) {
+      if (tab === 'trading') {
+        document.getElementById('tradingPlans').style.display = 'block';
+        document.getElementById('investmentPlans').style.display = 'none';
+        document.getElementById('tabTrading').classList.add('active');
+        document.getElementById('tabInvestment').classList.remove('active');
+      } else {
+        document.getElementById('tradingPlans').style.display = 'none';
+        document.getElementById('investmentPlans').style.display = 'block';
+        document.getElementById('tabInvestment').classList.add('active');
+        document.getElementById('tabTrading').classList.remove('active');
+        closeCompanyDetail();
+        document.getElementById('countrySearch').value = '🇮🇳 India';
+        renderInvestmentPlans('in');
+      }
+    }
+
+    // ============================================================
+    //  RENDER TRADING PLANS
+    // ============================================================
+    function renderTradingPlans() {
+      const container = document.getElementById('tradingGrid');
+      container.innerHTML = '';
+
+      TRADING_PLANS.forEach((plan, index) => {
+        const card = document.createElement('div');
+        card.className = `plan-card ${index === 2 ? 'popular' : ''}`;
+
+        let featuresHtml = '';
+        plan.features.forEach(f => {
+          featuresHtml += `<li><i class="fas fa-check-circle"></i> ${f}</li>`;
+        });
+
+        card.innerHTML = `
+          ${index === 2 ? '<span class="popular-badge">⭐ Popular</span>' : ''}
+          <span class="plan-type">Short-Term Trading</span>
+          <span class="plan-icon">${plan.icon}</span>
+          <div class="plan-name">${plan.name}</div>
+          <div class="plan-price"><span class="currency">$</span>${plan.price.toLocaleString()}</div>
+          <div class="plan-duration">⏱️ ${plan.duration} · ${plan.trades}</div>
+          <div class="plan-return">📈 ${plan.return} ROI</div>
+          <ul class="plan-features">${featuresHtml}</ul>
+          <button class="plan-btn" onclick="openSubscribeModal('${plan.id}')">
+            🚀 Subscribe Now
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ============================================================
+    //  COUNTRY DROPDOWN
+    // ============================================================
+    function toggleDropdown() {
+      const container = document.getElementById('countryDropdown');
+      container.classList.toggle('open');
+      if (container.classList.contains('open')) {
+        renderCountries(COUNTRIES);
+      }
+    }
+
+    function renderCountries(list) {
+      const listEl = document.getElementById('countryList');
+      listEl.innerHTML = '';
+      list.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.textContent = c.name;
+        div.onclick = function() {
+          selectCountry(c.code);
+        };
+        listEl.appendChild(div);
+      });
+    }
+
+    function filterCountries() {
+      const input = document.getElementById('countrySearch');
+      const val = input.value.toLowerCase();
+      const filtered = COUNTRIES.filter(c => c.name.toLowerCase().includes(val));
+      renderCountries(filtered);
+      document.getElementById('countryDropdown').classList.add('open');
+    }
+
+    function selectCountry(code) {
+      const country = COUNTRIES.find(c => c.code === code);
+      document.getElementById('countrySearch').value = country.name;
+      currentCountry = code;
+      document.getElementById('countryDropdown').classList.remove('open');
+      closeCompanyDetail();
+      renderInvestmentPlans(code);
+    }
+
+    document.addEventListener('click', function(e) {
+      const dd = document.getElementById('countryDropdown');
+      if (dd && !dd.contains(e.target)) {
+        dd.classList.remove('open');
+      }
+    });
+
+    // ============================================================
+    //  RENDER INVESTMENT PLANS
+    // ============================================================
+    function renderInvestmentPlans(countryCode) {
+      const container = document.getElementById('investmentGrid');
+      container.innerHTML = '';
+
+      const data = INVESTMENT_DATA[countryCode];
+      if (!data) {
+        container.innerHTML = `
+          <div style="grid-column:1/-1; text-align:center; padding:30px 0; color:#9AA3B5;">
+            <i class="fas fa-globe" style="font-size:40px; display:block; margin-bottom:12px; color:#232938;"></i>
+            <p>No investment plans available for this country yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      data.plans.forEach((plan, index) => {
+        const card = document.createElement('div');
+        card.className = `plan-card ${index === 3 ? 'popular' : ''}`;
+
+        const formattedPrice = formatPrice(plan.price, countryCode);
+        const riskClass = plan.risk.toLowerCase();
+
+        let featuresHtml = `
+          <li><i class="fas fa-check-circle"></i> ${plan.shares} of ${plan.name}</li>
+          <li><i class="fas fa-check-circle"></i> ${plan.return}% Annual Return</li>
+          <li><i class="fas fa-check-circle"></i> 24/7 Live Chat Support</li>
+          <li><i class="fas fa-check-circle"></i> Monthly Reports</li>
+          <li><i class="fas fa-check-circle"></i> Portfolio Tracking</li>
+        `;
+
+        card.innerHTML = `
+          ${index === 3 ? '<span class="popular-badge">⭐ Popular</span>' : ''}
+          <span class="plan-type">Long-Term Investment</span>
+          <span class="plan-icon">${plan.icon}</span>
+          <div class="plan-name">${plan.name}</div>
+          <div class="plan-price">${formattedPrice}</div>
+          <div class="plan-duration">⏱️ ${plan.duration} · 📊 ${plan.shares}</div>
+          <div class="plan-return">📈 ${plan.return}% Expected Return</div>
+          <span class="plan-risk ${riskClass}">${plan.risk} Risk</span>
+          <ul class="plan-features">${featuresHtml}</ul>
+          <button class="plan-btn" onclick="showCompanyDetail('${plan.id}', '${countryCode}')">
+            📋 View Company
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ============================================================
+    //  SHOW COMPANY DETAIL (WITH CURRENCY)
+    // ============================================================
+    function showCompanyDetail(planId, countryCode) {
+      const data = INVESTMENT_DATA[countryCode];
+      const plan = data.plans.find(p => p.id === planId);
+      if (!plan) return;
+
+      selectedCompany = { ...plan, countryCode };
+
+      const formattedPrice = formatPrice(plan.price, countryCode);
+
+      document.getElementById('cdIcon').textContent = plan.icon;
+      document.getElementById('cdName').textContent = plan.name;
+      document.getElementById('cdSymbol').textContent = plan.symbol + ' · ' + data.country;
+      document.getElementById('cdCountry').textContent = data.country;
+      document.getElementById('cdInvestment').textContent = formattedPrice;
+      document.getElementById('cdShares').textContent = plan.shares;
+      document.getElementById('cdReturn').textContent = plan.return + '%';
+      document.getElementById('cdRisk').textContent = plan.risk;
+      document.getElementById('cdRisk').style.color = plan.risk === 'Low' ? '#00D17A' : plan.risk === 'Medium' ? '#E8B854' : '#FF4D5E';
+      
+      // About + Address
+      document.getElementById('cdDescription').textContent = plan.about;
+      document.getElementById('cdAddress').textContent = plan.address;
+
+      // Update action name
+      document.getElementById('cdActionName').textContent = plan.name;
+
+      // Monthly Profit
+      const monthlyPercent = 1.5 + (plan.price / 100000) * 1.2;
+      const finalMonthlyPercent = Math.min(monthlyPercent, 6.0);
+      const monthlyAmount = (plan.price * finalMonthlyPercent) / 100;
+      const formattedMonthly = formatPrice(monthlyAmount, countryCode);
+
+      document.getElementById('cdMonthly').textContent = finalMonthlyPercent.toFixed(1) + '%';
+      document.getElementById('cdMonthlyInvestment').textContent = formattedPrice;
+      document.getElementById('cdMonthlyPercent').textContent = finalMonthlyPercent.toFixed(1) + '%';
+      document.getElementById('cdMonthlyAmount').textContent = formattedMonthly;
+      document.getElementById('cdMonthlyDuration').textContent = plan.duration;
+
+      document.getElementById('companyDetail').classList.add('active');
+      document.getElementById('companyDetail').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function closeCompanyDetail() {
+      document.getElementById('companyDetail').classList.remove('active');
+      selectedCompany = null;
+    }
+
+    // ============================================================
+    //  SUBSCRIBE MODAL
+    // ============================================================
+    function openSubscribeModal(planId) {
+      const plan = TRADING_PLANS.find(p => p.id === planId);
+      if (!plan) return;
+
+      document.getElementById('modalBody').innerHTML = `
+        <span class="success-icon">📋</span>
+        <p style="text-align:center; font-size:16px; color:#EDEFF3; font-weight:600;">
+          You are about to subscribe to the ${plan.name} Plan
+        </p>
+        <br />
+        <p>📋 <span class="highlight">${plan.name} Plan</span></p>
+        <p>💰 <span class="highlight">$${plan.price.toLocaleString()}</span></p>
+        <p>⏱️ <span class="highlight">${plan.duration}</span></p>
+        <p>📊 <span class="highlight">${plan.trades}</span></p>
+        <br />
+        <div style="background:#0B0E14; border-radius:10px; padding:16px; border:1px solid #232938; text-align:center;">
+          <p style="color:#9AA3B5; font-size:14px;">
+            📞 To subscribe to this plan, contact our 
+            <strong style="color:#E8B854;">Customer Service</strong>
+          </p>
+          <br />
+          <button onclick="closeSubscribeModal(); openLiveChat();" class="live-chat-btn">
+            💬 Live Chat Now
+          </button>
+        </div>
+        <br />
+        <button class="modal-btn" onclick="closeSubscribeModal()">
+          ✕ Close
+        </button>
+      `;
+      document.getElementById('subscribeModal').classList.add('active');
+    }
+
+    function closeSubscribeModal() {
+      document.getElementById('subscribeModal').classList.remove('active');
+    }
+
+    document.getElementById('subscribeModal').addEventListener('click', function(e) {
+      if (e.target === this) closeSubscribeModal();
+    });
+
+    // ============================================================
+    //  TOAST
+    // ============================================================
+    function showToast(msg, color = '#00D17A') {
+      const existing = document.querySelector('.toast-msg');
+      if (existing) existing.remove();
+
+      const toast = document.createElement('div');
+      toast.className = 'toast-msg';
+      toast.style.cssText = `
+        background: ${color};
+        color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+      `;
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = '0.4s';
+        setTimeout(() => toast.remove(), 400);
+      }, 5000);
+    }
+
+    // ============================================================
+    //  INIT
+    // ============================================================
+    renderTradingPlans();
+    document.getElementById('countrySearch').value = '🇮🇳 India';
+    renderInvestmentPlans('in');
+
+    console.log('📋 SPARKX Plans Page Loaded');
+    console.log('📈 Trading Plans:', TRADING_PLANS.length);
+    console.log('🏢 Investment Plans:', Object.values(INVESTMENT_DATA).reduce((acc, d) => acc + d.plans.length, 0));
+    console.log('🌍 Countries:', COUNTRIES.length);
+    console.log('💬 Live Chat: Customer Service Contact');
+    console.log('💰 Currency symbols added for all countries');
+  </script>
+
+</body>
+</html>

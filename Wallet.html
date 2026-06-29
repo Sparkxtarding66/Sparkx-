@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPARKX - Wallet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0B0E14;
+            color: #EDEFF3;
+            padding-bottom: 70px;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .top-header {
+            background: #0B0E14;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo i {
+            -webkit-text-fill-color: initial;
+            color: #E8B854;
+            margin-right: 4px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-actions .icon-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+        .header-actions .icon-btn:hover {
+            color: #E8B854;
+        }
+        .back-btn {
+            background: transparent;
+            border: 1px solid #232938;
+            border-radius: 40px;
+            padding: 6px 16px;
+            color: #9AA3B5;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-btn:hover {
+            border-color: #E8B854;
+            color: #EDEFF3;
+            background: rgba(232, 184, 84, 0.05);
+        }
+        .back-btn i {
+            font-size: 14px;
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 12px 16px;
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            z-index: 999;
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 10px;
+            color: #5a6478;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 0;
+            min-width: 50px;
+            text-decoration: none;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: #E8B854;
+        }
+        .nav-item:hover {
+            color: #E8B854;
+        }
+
+        /* ===== BALANCE CARD ===== */
+        .balance-card {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .balance-card .total-label {
+            font-size: 14px;
+            color: #9AA3B5;
+        }
+        .balance-card .total-balance {
+            font-size: 38px;
+            font-weight: 700;
+            color: #EDEFF3;
+            margin: 6px 0;
+        }
+        .balance-card .total-balance .currency {
+            font-size: 24px;
+            color: #E8B854;
+        }
+        .balance-card .balance-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .balance-card .balance-change.positive {
+            background: rgba(0, 209, 122, 0.12);
+            color: #00D17A;
+        }
+
+        /* ===== QUICK ACTIONS ===== */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .quick-action {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .quick-action:hover {
+            border-color: #E8B854;
+            transform: translateY(-2px);
+        }
+        .quick-action .qa-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .quick-action .qa-icon.deposit {
+            color: #00D17A;
+        }
+        .quick-action .qa-icon.withdraw {
+            color: #FF4D5E;
+        }
+        .quick-action .qa-icon.send {
+            color: #E8B854;
+        }
+        .quick-action .qa-icon.receive {
+            color: #6C3CE1;
+        }
+        .quick-action .qa-label {
+            font-size: 11px;
+            color: #9AA3B5;
+        }
+
+        /* ===== ASSETS ===== */
+        .asset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .asset-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid #232938;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .asset-item:hover {
+            border-color: #E8B854;
+        }
+        .asset-item .asset-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .asset-item .asset-left img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        .asset-item .asset-left .asset-info .asset-symbol {
+            font-weight: 700;
+            font-size: 14px;
+            color: #EDEFF3;
+        }
+        .asset-item .asset-left .asset-info .asset-name {
+            font-size: 11px;
+            color: #9AA3B5;
+        }
+        .asset-item .asset-right .asset-balance {
+            font-weight: 700;
+            font-size: 14px;
+            color: #EDEFF3;
+        }
+        .asset-item .asset-right .asset-value {
+            font-size: 12px;
+            color: #9AA3B5;
+        }
+
+        /* ===== SECTION HEADER ===== */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .section-header h4 {
+            color: #EDEFF3;
+            font-size: 15px;
+        }
+        .section-header .view-all {
+            color: #E8B854;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        /* ===== TAB SWITCH ===== */
+        .tab-switch {
+            display: flex;
+            gap: 6px;
+            background: #0B0E14;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 16px;
+            border: 1px solid #232938;
+        }
+        .tab-switch .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #9AA3B5;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .tab-switch .tab-btn.active {
+            background: #232938;
+            color: #EDEFF3;
+        }
+        .tab-switch .tab-btn:hover {
+            color: #EDEFF3;
+        }
+
+        /* ===== UPLOAD BOX ===== */
+        .upload-box {
+            border: 2px dashed #232938;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background: #0B0E14;
+            width: 100%;
+        }
+        .upload-box:hover {
+            border-color: #E8B854;
+            background: rgba(232, 184, 84, 0.05);
+        }
+        .upload-box .icon {
+            font-size: 30px;
+            display: block;
+            margin-bottom: 6px;
+            color: #9AA3B5;
+        }
+        .upload-box .text {
+            font-size: 13px;
+            color: #9AA3B5;
+        }
+        .upload-box .sub {
+            font-size: 11px;
+            color: #5a6478;
+            margin-top: 4px;
+        }
+        .upload-box.uploaded {
+            border-color: #00D17A;
+            background: rgba(0, 209, 122, 0.05);
+        }
+        .upload-box.uploaded .text {
+            color: #00D17A;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 460px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+        }
+        .modal::-webkit-scrollbar {
+            width: 4px;
+        }
+        .modal::-webkit-scrollbar-track {
+            background: #0B0E14;
+            border-radius: 10px;
+        }
+        .modal::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal .modal-header h3 {
+            color: #EDEFF3;
+            font-size: 20px;
+        }
+        .modal .modal-header .close-btn {
+            background: none;
+            border: none;
+            color: #9AA3B5;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal .modal-header .close-btn:hover {
+            color: #FF4D5E;
+        }
+
+        .modal .form-group {
+            margin-bottom: 14px;
+        }
+        .modal .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #9AA3B5;
+            margin-bottom: 4px;
+        }
+        .modal .form-group label .required {
+            color: #FF4D5E;
+            margin-left: 2px;
+        }
+        .modal .form-group input,
+        .modal .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #232938;
+            background: #0B0E14;
+            color: #EDEFF3;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .modal .form-group input:focus,
+        .modal .form-group select:focus {
+            border-color: #E8B854;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.15);
+        }
+        .modal .form-group input::placeholder {
+            color: #5a6478;
+        }
+        .modal .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #232938;
+            background: #0B0E14;
+            color: #EDEFF3;
+            font-size: 14px;
+            transition: 0.3s;
+            resize: vertical;
+            min-height: 50px;
+        }
+        .modal .form-group textarea:focus {
+            border-color: #E8B854;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.15);
+        }
+        .modal .form-group textarea::placeholder {
+            color: #5a6478;
+        }
+        .modal .form-row {
+            display: flex;
+            gap: 12px;
+        }
+        .modal .form-row .form-group {
+            flex: 1;
+        }
+
+        .modal .btn-action {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal .btn-action.deposit {
+            background: linear-gradient(135deg, #00D17A, #00b86a);
+            color: #0B0E14;
+        }
+        .modal .btn-action.withdraw {
+            background: linear-gradient(135deg, #FF4D5E, #e63e4e);
+            color: #EDEFF3;
+        }
+        .modal .btn-action.send {
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+        }
+        .modal .btn-action.bank {
+            background: linear-gradient(135deg, #6C3CE1, #8B5CF6);
+            color: #EDEFF3;
+        }
+        .modal .btn-action:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+        .modal .btn-action:active {
+            transform: scale(0.98);
+        }
+
+        /* ===== TOAST ===== */
+        .toast-msg {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            max-width: 90%;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+            white-space: pre-line;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #00D17A;
+            color: #0B0E14;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* ===== LIVE CHAT STYLES ===== */
+        .chat-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            z-index: 999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D17A, #00b86a);
+            border: none;
+            color: #0B0E14;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: 0 4px 24px rgba(0, 209, 122, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 36px rgba(0, 209, 122, 0.5);
+        }
+        .chat-btn .pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(0, 209, 122, 0.3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .chat-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #FF4D5E;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 40px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 170px;
+            right: 24px;
+            width: 380px;
+            max-width: 90vw;
+            height: 520px;
+            max-height: 70vh;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        .chat-window.open {
+            display: flex;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #0B0E14, #1a1f2a);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+        }
+        .chat-header .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-header .info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0B0E14;
+        }
+        .chat-header .info .details .name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .chat-header .info .details .status {
+            font-size: 12px;
+            color: #00D17A;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .chat-header .close-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-header .close-btn:hover {
+            background: rgba(255, 77, 94, 0.1);
+            color: #FF4D5E;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: msgIn 0.3s ease;
+            position: relative;
+        }
+        @keyframes msgIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 8px rgba(232, 184, 84, 0.15);
+        }
+        .message.admin {
+            align-self: flex-start;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            border: 1px solid #2d2d44;
+            border-bottom-left-radius: 4px;
+        }
+        .message .msg-time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+        .message.user .msg-time {
+            color: rgba(11, 14, 20, 0.6);
+        }
+        .message.admin .msg-time {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 10px 16px;
+            background: #1a1f2a;
+            border-radius: 16px;
+            border: 1px solid #2d2d44;
+            gap: 4px;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator.active {
+            display: flex;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #9AA3B5;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        .chat-input {
+            padding: 12px 16px;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #232938;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .chat-input input:focus {
+            border-color: #E8B854;
+            box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.08);
+        }
+        .chat-input input::placeholder {
+            color: #5a6478;
+        }
+        .chat-input .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .chat-input .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 14px;
+                margin: 8px 10px;
+            }
+            .balance-card .total-balance {
+                font-size: 30px;
+            }
+            .quick-actions {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+                gap: 6px;
+            }
+            .quick-action {
+                padding: 10px 4px;
+            }
+            .back-btn {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+            .modal {
+                padding: 16px;
+                margin: 8px;
+            }
+            .modal .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .chat-window {
+                bottom: 140px;
+                right: 10px;
+                width: calc(100vw - 20px);
+                height: 60vh;
+            }
+            .chat-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+                bottom: 80px;
+                right: 16px;
+            }
+            .toast-msg {
+                bottom: 160px;
+                font-size: 12px;
+                padding: 12px 20px;
+                width: 90%;
+            }
+            .tab-switch .tab-btn {
+                font-size: 11px;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOP HEADER ===== -->
+    <div class="top-header">
+        <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+        <div class="header-actions">
+            <button class="back-btn" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button class="icon-btn" onclick="location.href='notifications.html'">
+                <i class="fas fa-bell"></i>
+                <span class="badge">3</span>
+            </button>
+            <button class="icon-btn" onclick="location.href='profile.html'">
+                <i class="fas fa-user-circle" style="font-size:22px; color:#E8B854;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- WALLET PAGE -->
+    <!-- ========================================================== -->
+
+    <!-- ===== BALANCE CARD ===== -->
+    <div class="glass-card">
+        <div class="balance-card">
+            <div class="total-label">💰 Total Balance</div>
+            <div class="total-balance">
+                <span class="currency">$</span><span id="totalBalance">12,847.50</span>
+            </div>
+            <div class="balance-change positive" id="balanceChange">
+                <i class="fas fa-arrow-up"></i> +2.4% (24h)
+            </div>
+        </div>
+
+        <!-- ===== QUICK ACTIONS ===== -->
+        <div class="quick-actions">
+            <div class="quick-action" onclick="openModal('deposit')">
+                <span class="qa-icon deposit"><i class="fas fa-arrow-down"></i></span>
+                <span class="qa-label">Deposit</span>
+            </div>
+            <div class="quick-action" onclick="openModal('withdraw')">
+                <span class="qa-icon withdraw"><i class="fas fa-arrow-up"></i></span>
+                <span class="qa-label">Withdraw</span>
+            </div>
+            <div class="quick-action" onclick="openModal('send')">
+                <span class="qa-icon send"><i class="fas fa-paper-plane"></i></span>
+                <span class="qa-label">Send</span>
+            </div>
+            <div class="quick-action" onclick="openModal('receive')">
+                <span class="qa-icon receive"><i class="fas fa-qrcode"></i></span>
+                <span class="qa-label">Receive</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ASSETS ===== -->
+    <div class="glass-card">
+        <div class="section-header">
+            <h4>💎 Your Assets</h4>
+            <span class="view-all" onclick="showToast('📊 Showing all assets', '#E8B854')">View All</span>
+        </div>
+        <div class="asset-list" id="assetList"></div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL -->
+    <!-- ========================================================== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Deposit</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+
+            <!-- ===== DEPOSIT FORM ===== -->
+            <div id="depositForm">
+                <div class="tab-switch">
+                    <button class="tab-btn active" onclick="switchDepositTab('crypto')" id="depositCryptoTab">🪙 Crypto</button>
+                    <button class="tab-btn" onclick="switchDepositTab('bank')" id="depositBankTab">🏦 Bank Transfer</button>
+                </div>
+
+                <!-- Crypto Deposit -->
+                <div id="depositCrypto">
+                    <div class="form-group">
+                        <label>Select Asset <span class="required">*</span></label>
+                        <select id="depositAsset">
+                            <option value="BTC">₿ Bitcoin (BTC)</option>
+                            <option value="ETH">⟠ Ethereum (ETH)</option>
+                            <option value="USDT_TRC20">₮ Tether (USDT - TRC20)</option>
+                            <option value="USDT_ERC20">₮ Tether (USDT - ERC20)</option>
+                            <option value="BNB">🔶 BNB</option>
+                            <option value="SOL">◎ Solana (SOL)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount ($) <span class="required">*</span></label>
+                        <input type="number" id="depositAmount" placeholder="0.00" />
+                    </div>
+                    <div class="form-group">
+                        <label>Network <span class="required">*</span></label>
+                        <select id="depositNetwork">
+                            <option value="ERC20">ERC20</option>
+                            <option value="BEP20">BEP20</option>
+                            <option value="TRC20">TRC20</option>
+                        </select>
+                    </div>
+                    <button class="btn-action deposit" onclick="handleCryptoDeposit()">
+                        <i class="fas fa-arrow-down"></i> Deposit Now
+                    </button>
+                </div>
+
+                <!-- Bank Deposit -->
+                <div id="depositBank" style="display:none;">
+                    <div class="form-group">
+                        <label>Bank Name <span class="required">*</span></label>
+                        <input type="text" id="depositBankName" placeholder="e.g., Chase Bank, HBL, Barclays" />
+                    </div>
+                    <div class="form-group">
+                        <label>Amount ($) <span class="required">*</span></label>
+                        <input type="number" id="depositBankAmount" placeholder="0.00" />
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Reference / TXID <span class="required">*</span></label>
+                        <input type="text" id="depositBankTxid" placeholder="e.g., TXN123456789" />
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Screenshot <span class="required">*</span></label>
+                        <div class="upload-box" onclick="document.getElementById('screenshotUpload').click()" id="screenshotBox">
+                            <span class="icon">📸</span>
+                            <div class="text">Click to upload screenshot</div>
+                            <div class="sub">JPG or PNG · max 5MB</div>
+                            <input type="file" id="screenshotUpload" accept="image/*" style="display:none;" onchange="uploadScreenshot(event)" />
+                        </div>
+                    </div>
+                    <button class="btn-action bank" onclick="handleBankDeposit()">
+                        <i class="fas fa-university"></i> Submit Deposit Request
+                    </button>
+                    <div style="margin-top:12px; padding:10px; background:#0B0E14; border-radius:8px; border:1px solid #232938; font-size:12px; color:#9AA3B5; text-align:center;">
+                        <i class="fas fa-shield-alt" style="color:#E8B854;"></i> All requests are reviewed manually. Processing time: 1-3 business days.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== WITHDRAW FORM ===== -->
+            <div id="withdrawForm" style="display:none;">
+                <div class="tab-switch">
+                    <button class="tab-btn active" onclick="switchWithdrawTab('crypto')" id="withdrawCryptoTab">🪙 Crypto</button>
+                    <button class="tab-btn" onclick="switchWithdrawTab('bank')" id="withdrawBankTab">🏦 Bank Transfer</button>
+                </div>
+
+                <!-- Crypto Withdraw -->
+                <div id="withdrawCrypto">
+                    <div class="form-group">
+                        <label>Select Asset <span class="required">*</span></label>
+                        <select id="withdrawAsset">
+                            <option value="BTC">₿ Bitcoin (BTC)</option>
+                            <option value="ETH">⟠ Ethereum (ETH)</option>
+                            <option value="USDT_TRC20">₮ Tether (USDT - TRC20)</option>
+                            <option value="USDT_ERC20">₮ Tether (USDT - ERC20)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount ($) <span class="required">*</span></label>
+                        <input type="number" id="withdrawAmount" placeholder="0.00" />
+                    </div>
+                    <div class="form-group">
+                        <label>Wallet Address <span class="required">*</span></label>
+                        <input type="text" id="withdrawAddress" placeholder="Enter wallet address" />
+                    </div>
+                    <div class="form-group">
+                        <label>Withdraw Password <span class="required">*</span></label>
+                        <input type="password" id="withdrawPassword" placeholder="Enter your withdrawal password" />
+                    </div>
+                    <button class="btn-action withdraw" onclick="handleCryptoWithdraw()">
+                        <i class="fas fa-arrow-up"></i> Withdraw Now
+                    </button>
+                    <div style="margin-top:12px; padding:10px; background:#0B0E14; border-radius:8px; border:1px solid #232938; font-size:12px; color:#9AA3B5; text-align:center;">
+                        <i class="fas fa-shield-alt" style="color:#E8B854;"></i> All requests are reviewed manually. Processing time: 1-3 business days.
+                    </div>
+                </div>
+
+                <!-- Bank Withdraw -->
+                <div id="withdrawBank" style="display:none;">
+                    <div class="form-group">
+                        <label>Bank Holder Name <span class="required">*</span></label>
+                        <input type="text" id="bankHolderName" placeholder="e.g., John Doe" />
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Name <span class="required">*</span></label>
+                        <input type="text" id="bankName" placeholder="e.g., Chase Bank" />
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Account Number <span class="required">*</span></label>
+                        <input type="text" id="bankAccountNumber" placeholder="e.g., 1234567890" />
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Address <span class="required">*</span></label>
+                        <input type="text" id="bankAddress" placeholder="e.g., 123 Main St, New York, NY 10001" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>SWIFT Code <span class="required">*</span></label>
+                            <input type="text" id="bankSwift" placeholder="e.g., CHASUS33" />
+                        </div>
+                        <div class="form-group">
+                            <label>IFSC Code</label>
+                            <input type="text" id="bankIfsc" placeholder="Optional" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount ($) <span class="required">*</span></label>
+                        <input type="number" id="withdrawBankAmount" placeholder="0.00" />
+                    </div>
+                    <div class="form-group">
+                        <label>Withdraw Password <span class="required">*</span></label>
+                        <input type="password" id="withdrawBankPassword" placeholder="Enter your withdrawal password" />
+                    </div>
+                    <button class="btn-action bank" onclick="handleBankWithdraw()">
+                        <i class="fas fa-paper-plane"></i> Submit Withdraw Request
+                    </button>
+                    <div style="margin-top:12px; padding:10px; background:#0B0E14; border-radius:8px; border:1px solid #232938; font-size:12px; color:#9AA3B5; text-align:center;">
+                        <i class="fas fa-shield-alt" style="color:#E8B854;"></i> All requests are reviewed manually. Processing time: 1-3 business days.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== SEND FORM ===== -->
+            <div id="sendForm" style="display:none;">
+                <div class="form-group">
+                    <label>Select Asset <span class="required">*</span></label>
+                    <select id="sendAsset">
+                        <option value="BTC">₿ Bitcoin (BTC)</option>
+                        <option value="ETH">⟠ Ethereum (ETH)</option>
+                        <option value="USDT_TRC20">₮ Tether (USDT - TRC20)</option>
+                        <option value="USDT_ERC20">₮ Tether (USDT - ERC20)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount ($) <span class="required">*</span></label>
+                    <input type="number" id="sendAmount" placeholder="0.00" />
+                </div>
+                <div class="form-group">
+                    <label>Recipient Address <span class="required">*</span></label>
+                    <input type="text" id="sendAddress" placeholder="Enter recipient address" />
+                </div>
+                <button class="btn-action send" onclick="handleSend()">
+                    <i class="fas fa-paper-plane"></i> Send Now
+                </button>
+            </div>
+
+            <!-- ===== RECEIVE FORM ===== -->
+            <div id="receiveForm" style="display:none;">
+                <div class="form-group">
+                    <label>Select Asset <span class="required">*</span></label>
+                    <select id="receiveAsset">
+                        <option value="BTC">₿ Bitcoin (BTC)</option>
+                        <option value="ETH">⟠ Ethereum (ETH)</option>
+                        <option value="USDT_TRC20">₮ Tether (USDT - TRC20)</option>
+                        <option value="USDT_ERC20">₮ Tether (USDT - ERC20)</option>
+                    </select>
+                </div>
+                <div style="text-align:center; padding:20px 0;">
+                    <div style="font-size:80px; background:#0B0E14; padding:20px; border-radius:12px; border:1px solid #232938; display:inline-block;">
+                        <i class="fas fa-qrcode" style="color:#E8B854;"></i>
+                    </div>
+                    <p style="color:#9AA3B5; font-size:13px; margin-top:12px;">Scan to receive</p>
+                    <div style="background:#0B0E14; padding:10px; border-radius:8px; border:1px solid #232938; margin-top:10px; word-break:break-all; font-size:12px; color:#9AA3B5;">
+                        0x7a4b...3f2e
+                    </div>
+                </div>
+                <button class="btn-action send" onclick="showToast('📋 Address copied to clipboard!', '#E8B854')">
+                    <i class="fas fa-copy"></i> Copy Address
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- LIVE CHAT WIDGET -->
+    <!-- ========================================================== -->
+
+    <button class="chat-btn" onclick="openChat()" id="chatBtn">
+        <span class="pulse"></span>
+        <i class="fas fa-comment-dots"></i>
+        <span class="badge">1</span>
+    </button>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="info">
+                <div class="avatar"><i class="fas fa-headset"></i></div>
+                <div class="details">
+                    <div class="name">SPARKX Support</div>
+                    <div class="status"><i class="fas fa-circle"></i> Online</div>
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message admin">
+                👋 Hello! Welcome to SPARKX Support.
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="message admin">
+                How can we help you today?
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BOTTOM NAVIGATION -->
+    <!-- ========================================================== -->
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <span class="nav-icon">🏠</span>Home
+        </a>
+        <a href="markets.html" class="nav-item">
+            <span class="nav-icon">📊</span>Markets
+        </a>
+        <a href="trade.html" class="nav-item">
+            <span class="nav-icon">⚡</span>Trade
+        </a>
+        <a href="wallet.html" class="nav-item active">
+            <span class="nav-icon">💰</span>Wallet
+        </a>
+        <a href="profile.html" class="nav-item">
+            <span class="nav-icon">👤</span>Profile
+        </a>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================================== -->
+    <script>
+        // ============================================================
+        //  GO HOME
+        // ============================================================
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+
+        // ============================================================
+        //  ASSETS DATA
+        // ============================================================
+        const ASSETS = [
+            { symbol: 'BTC', name: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png', balance: 0.0045, value: 269.72 },
+            { symbol: 'ETH', name: 'Ethereum', logo: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png', balance: 0.85, value: 1338.07 },
+            { symbol: 'BNB', name: 'BNB', logo: 'https://assets.coingecko.com/coins/images/825/small/bnb.png', balance: 2.3, value: 1305.00 },
+            { symbol: 'SOL', name: 'Solana', logo: 'https://assets.coingecko.com/coins/images/4128/small/solana.png', balance: 15.2, value: 1088.32 },
+            { symbol: 'XRP', name: 'XRP', logo: 'https://assets.coingecko.com/coins/images/44/small/xrp.png', balance: 450, value: 470.25 },
+            { symbol: 'ADA', name: 'Cardano', logo: 'https://assets.coingecko.com/coins/images/975/small/cardano.png', balance: 1200, value: 176.48 },
+            { symbol: 'USDT', name: 'Tether', logo: 'https://assets.coingecko.com/coins/images/325/small/tether.png', balance: 5600, value: 5600.00 },
+            { symbol: 'DOGE', name: 'Dogecoin', logo: 'https://assets.coingecko.com/coins/images/5/small/dogecoin.png', balance: 8500, value: 641.75 },
+        ];
+
+        // ============================================================
+        //  SCREENSHOT UPLOAD
+        // ============================================================
+        let screenshotUploaded = false;
+        let screenshotName = '';
+
+        function uploadScreenshot(event) {
+            const file = event.target.files[0];
+            if (file) {
+                screenshotUploaded = true;
+                screenshotName = file.name;
+                const box = document.getElementById('screenshotBox');
+                box.classList.add('uploaded');
+                box.querySelector('.text').innerHTML = '✓ Screenshot Uploaded <span style="color:#00D17A;">✔</span>';
+                box.querySelector('.sub').textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+            }
+        }
+
+        // ============================================================
+        //  RENDER ASSETS
+        // ============================================================
+        function renderAssets() {
+            const list = document.getElementById('assetList');
+            list.innerHTML = '';
+            ASSETS.forEach(asset => {
+                const item = document.createElement('div');
+                item.className = 'asset-item';
+                item.innerHTML = `
+                    <div class="asset-left">
+                        <img src="${asset.logo}" alt="${asset.symbol}" />
+                        <div class="asset-info">
+                            <div class="asset-symbol">${asset.symbol}</div>
+                            <div class="asset-name">${asset.name}</div>
+                        </div>
+                    </div>
+                    <div class="asset-right">
+                        <div class="asset-balance">${asset.balance} ${asset.symbol}</div>
+                        <div class="asset-value">$${asset.value.toFixed(2)}</div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // ============================================================
+        //  MODAL
+        // ============================================================
+        function openModal(type) {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.add('active');
+
+            document.getElementById('depositForm').style.display = 'none';
+            document.getElementById('withdrawForm').style.display = 'none';
+            document.getElementById('sendForm').style.display = 'none';
+            document.getElementById('receiveForm').style.display = 'none';
+
+            const title = document.getElementById('modalTitle');
+
+            if (type === 'deposit') {
+                document.getElementById('depositForm').style.display = 'block';
+                title.textContent = '💰 Deposit';
+                resetDepositTabs();
+            } else if (type === 'withdraw') {
+                document.getElementById('withdrawForm').style.display = 'block';
+                title.textContent = '💳 Withdraw';
+                resetWithdrawTabs();
+            } else if (type === 'send') {
+                document.getElementById('sendForm').style.display = 'block';
+                title.textContent = '📤 Send';
+            } else if (type === 'receive') {
+                document.getElementById('receiveForm').style.display = 'block';
+                title.textContent = '📥 Receive';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            // Reset screenshot upload
+            screenshotUploaded = false;
+            const box = document.getElementById('screenshotBox');
+            box.classList.remove('uploaded');
+            box.querySelector('.text').innerHTML = 'Click to upload screenshot';
+            box.querySelector('.sub').textContent = 'JPG or PNG · max 5MB';
+            document.getElementById('screenshotUpload').value = '';
+        }
+
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ============================================================
+        //  DEPOSIT TABS
+        // ============================================================
+        function resetDepositTabs() {
+            document.getElementById('depositCrypto').style.display = 'block';
+            document.getElementById('depositBank').style.display = 'none';
+            document.getElementById('depositCryptoTab').classList.add('active');
+            document.getElementById('depositBankTab').classList.remove('active');
+            // Reset screenshot
+            screenshotUploaded = false;
+            const box = document.getElementById('screenshotBox');
+            box.classList.remove('uploaded');
+            box.querySelector('.text').innerHTML = 'Click to upload screenshot';
+            box.querySelector('.sub').textContent = 'JPG or PNG · max 5MB';
+            document.getElementById('screenshotUpload').value = '';
+        }
+
+        function switchDepositTab(tab) {
+            if (tab === 'crypto') {
+                document.getElementById('depositCrypto').style.display = 'block';
+                document.getElementById('depositBank').style.display = 'none';
+                document.getElementById('depositCryptoTab').classList.add('active');
+                document.getElementById('depositBankTab').classList.remove('active');
+            } else {
+                document.getElementById('depositCrypto').style.display = 'none';
+                document.getElementById('depositBank').style.display = 'block';
+                document.getElementById('depositBankTab').classList.add('active');
+                document.getElementById('depositCryptoTab').classList.remove('active');
+                // Reset screenshot
+                screenshotUploaded = false;
+                const box = document.getElementById('screenshotBox');
+                box.classList.remove('uploaded');
+                box.querySelector('.text').innerHTML = 'Click to upload screenshot';
+                box.querySelector('.sub').textContent = 'JPG or PNG · max 5MB';
+                document.getElementById('screenshotUpload').value = '';
+            }
+        }
+
+        // ============================================================
+        //  WITHDRAW TABS
+        // ============================================================
+        function resetWithdrawTabs() {
+            document.getElementById('withdrawCrypto').style.display = 'block';
+            document.getElementById('withdrawBank').style.display = 'none';
+            document.getElementById('withdrawCryptoTab').classList.add('active');
+            document.getElementById('withdrawBankTab').classList.remove('active');
+        }
+
+        function switchWithdrawTab(tab) {
+            if (tab === 'crypto') {
+                document.getElementById('withdrawCrypto').style.display = 'block';
+                document.getElementById('withdrawBank').style.display = 'none';
+                document.getElementById('withdrawCryptoTab').classList.add('active');
+                document.getElementById('withdrawBankTab').classList.remove('active');
+            } else {
+                document.getElementById('withdrawCrypto').style.display = 'none';
+                document.getElementById('withdrawBank').style.display = 'block';
+                document.getElementById('withdrawBankTab').classList.add('active');
+                document.getElementById('withdrawCryptoTab').classList.remove('active');
+            }
+        }
+
+        // ============================================================
+        //  HANDLE CRYPTO DEPOSIT
+        // ============================================================
+        function handleCryptoDeposit() {
+            const asset = document.getElementById('depositAsset').value;
+            const amount = document.getElementById('depositAmount').value;
+            const network = document.getElementById('depositNetwork').value;
+
+            if (!amount || amount <= 0) {
+                showToast('⚠️ Please enter a valid amount.', '#FF4D5E');
+                return;
+            }
+
+            showToast(
+                `✅ Crypto Deposit Request Submitted!\n\n` +
+                `💰 ${amount} ${asset}\n` +
+                `🔗 Network: ${network}\n\n` +
+                `⏳ Processing time: 1-3 business days`,
+                '#00D17A'
+            );
+            closeModal();
+        }
+
+        // ============================================================
+        //  HANDLE BANK DEPOSIT
+        // ============================================================
+        function handleBankDeposit() {
+            const bankName = document.getElementById('depositBankName').value.trim();
+            const amount = document.getElementById('depositBankAmount').value;
+            const txid = document.getElementById('depositBankTxid').value.trim();
+
+            if (!bankName) {
+                showToast('⚠️ Please enter Bank Name.', '#FF4D5E');
+                return;
+            }
+            if (!amount || amount <= 0) {
+                showToast('⚠️ Please enter a valid amount.', '#FF4D5E');
+                return;
+            }
+            if (!txid || txid.length < 4) {
+                showToast('⚠️ Please enter a valid Payment Reference / TXID.', '#FF4D5E');
+                return;
+            }
+            if (!screenshotUploaded) {
+                showToast('⚠️ Please upload a screenshot of your payment.', '#FF4D5E');
+                return;
+            }
+
+            showToast(
+                `✅ Bank Deposit Submitted!\n\n` +
+                `🏦 ${bankName}\n` +
+                `💰 $${amount}\n` +
+                `🔢 TXID: ${txid}\n` +
+                `📸 Screenshot: ${screenshotName}\n\n` +
+                `⏳ Processing time: 1-3 business days`,
+                '#00D17A'
+            );
+            closeModal();
+        }
+
+        // ============================================================
+        //  HANDLE CRYPTO WITHDRAW
+        // ============================================================
+        function handleCryptoWithdraw() {
+            const asset = document.getElementById('withdrawAsset').value;
+            const amount = document.getElementById('withdrawAmount').value;
+            const address = document.getElementById('withdrawAddress').value.trim();
+            const password = document.getElementById('withdrawPassword').value;
+
+            if (!amount || amount <= 0) {
+                showToast('⚠️ Please enter a valid amount.', '#FF4D5E');
+                return;
+            }
+            if (!address || address.length < 10) {
+                showToast('⚠️ Please enter a valid wallet address.', '#FF4D5E');
+                return;
+            }
+            if (!password || password.length < 4) {
+                showToast('⚠️ Please enter your withdrawal password (min 4 characters).', '#FF4D5E');
+                return;
+            }
+
+            showToast(
+                `✅ Crypto Withdrawal Request Submitted!\n\n` +
+                `💰 ${amount} ${asset}\n` +
+                `📍 Address: ${address.substring(0, 6)}...${address.substring(address.length - 4)}\n` +
+                `🔑 Password: ✓ Verified\n\n` +
+                `⏳ Processing time: 1-3 business days`,
+                '#00D17A'
+            );
+            closeModal();
+        }
+
+        // ============================================================
+        //  HANDLE BANK WITHDRAW
+        // ============================================================
+        function handleBankWithdraw() {
+            const holderName = document.getElementById('bankHolderName').value.trim();
+            const bankName = document.getElementById('bankName').value.trim();
+            const accountNumber = document.getElementById('bankAccountNumber').value.trim();
+            const bankAddress = document.getElementById('bankAddress').value.trim();
+            const swift = document.getElementById('bankSwift').value.trim();
+            const ifsc = document.getElementById('bankIfsc').value.trim();
+            const amount = document.getElementById('withdrawBankAmount').value;
+            const password = document.getElementById('withdrawBankPassword').value;
+
+            if (!holderName) {
+                showToast('⚠️ Please enter Bank Holder Name.', '#FF4D5E');
+                return;
+            }
+            if (!bankName) {
+                showToast('⚠️ Please enter Bank Name.', '#FF4D5E');
+                return;
+            }
+            if (!accountNumber || accountNumber.length < 4) {
+                showToast('⚠️ Please enter a valid Bank Account Number.', '#FF4D5E');
+                return;
+            }
+            if (!bankAddress) {
+                showToast('⚠️ Please enter Bank Address.', '#FF4D5E');
+                return;
+            }
+            if (!swift || swift.length < 6) {
+                showToast('⚠️ Please enter a valid SWIFT Code (min 6 characters).', '#FF4D5E');
+                return;
+            }
+            if (!amount || amount <= 0) {
+                showToast('⚠️ Please enter a valid amount.', '#FF4D5E');
+                return;
+            }
+            if (!password || password.length < 4) {
+                showToast('⚠️ Please enter your withdrawal password (min 4 characters).', '#FF4D5E');
+                return;
+            }
+
+            showToast(
+                `✅ Bank Withdrawal Request Submitted!\n\n` +
+                `👤 Holder: ${holderName}\n` +
+                `🏦 Bank: ${bankName}\n` +
+                `📋 Account: ${accountNumber.slice(0, 4)}••••${accountNumber.slice(-4)}\n` +
+                `📍 Address: ${bankAddress}\n` +
+                `🔢 SWIFT: ${swift}\n` +
+                `${ifsc ? `🔢 IFSC: ${ifsc}\n` : ''}` +
+                `💰 Amount: $${amount}\n` +
+                `🔑 Password: ✓ Verified\n\n` +
+                `⏳ Processing time: 1-3 business days`,
+                '#00D17A'
+            );
+            closeModal();
+        }
+
+        // ============================================================
+        //  HANDLE SEND
+        // ============================================================
+        function handleSend() {
+            const asset = document.getElementById('sendAsset').value;
+            const amount = document.getElementById('sendAmount').value;
+            const address = document.getElementById('sendAddress').value.trim();
+
+            if (!amount || amount <= 0) {
+                showToast('⚠️ Please enter a valid amount.', '#FF4D5E');
+                return;
+            }
+            if (!address || address.length < 10) {
+                showToast('⚠️ Please enter a valid recipient address.', '#FF4D5E');
+                return;
+            }
+
+            showToast(
+                `✅ ${amount} ${asset} Sent Successfully!\n` +
+                `📍 To: ${address.substring(0, 6)}...${address.substring(address.length - 4)}`,
+                '#00D17A'
+            );
+            closeModal();
+        }
+
+        // ============================================================
+        //  LIVE CHAT FUNCTIONS
+        // ============================================================
+        let isChatOpen = false;
+        let messageCount = 2;
+
+        function openChat() {
+            showToast(
+                `💬 Live Chat Opened! 🎯\n\n` +
+                `Our customer service team is ready to assist you.\n` +
+                `Please wait for a representative to connect.\n\n` +
+                `⏳ Estimated wait time: 1-2 minutes`,
+                '#00D17A'
+            );
+
+            setTimeout(() => {
+                const window = document.getElementById('chatWindow');
+                const btn = document.getElementById('chatBtn');
+                isChatOpen = true;
+                window.classList.add('open');
+                const badge = btn.querySelector('.badge');
+                if (badge) badge.style.display = 'none';
+                document.getElementById('chatInput').focus();
+            }, 1000);
+        }
+
+        function closeChat() {
+            document.getElementById('chatWindow').classList.remove('open');
+            isChatOpen = false;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            addMessage(message, 'user');
+            input.value = '';
+        }
+
+        function addMessage(text, type) {
+            const container = document.getElementById('chatMessages');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const typing = document.getElementById('typingIndicator');
+            typing.classList.remove('active');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = `${text} <span class="msg-time">${time}</span>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            messageCount++;
+            updateChatBadge();
+        }
+
+        function updateChatBadge() {
+            const badge = document.querySelector('.chat-btn .badge');
+            if (!badge) return;
+            const unread = messageCount - 1;
+            if (unread > 0) {
+                badge.textContent = unread;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        //  TOAST
+        // ============================================================
+        function showToast(msg, color = '#00D17A') {
+            const existing = document.querySelector('.toast-msg');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.style.cssText = `
+                background: ${color};
+                color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+                border: 1px solid rgba(255,255,255,0.05);
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = '0.4s';
+                setTimeout(() => toast.remove(), 400);
+            }, 5000);
+        }
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        renderAssets();
+
+        console.log('💰 SPARKX Wallet Page Loaded');
+        console.log('🏦 Bank Transfer + Crypto Deposit/Withdraw');
+        console.log('💬 Live Chat Professional Loaded');
+    </script>
+
+</body>
+</html>

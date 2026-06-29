@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPARKX - Achievements</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0B0E14;
+            color: #EDEFF3;
+            padding-bottom: 70px;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .top-header {
+            background: #0B0E14;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo i {
+            -webkit-text-fill-color: initial;
+            color: #E8B854;
+            margin-right: 4px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-actions .icon-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+        .header-actions .icon-btn:hover {
+            color: #E8B854;
+        }
+        .back-btn {
+            background: transparent;
+            border: 1px solid #232938;
+            border-radius: 40px;
+            padding: 6px 16px;
+            color: #9AA3B5;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-btn:hover {
+            border-color: #E8B854;
+            color: #EDEFF3;
+            background: rgba(232, 184, 84, 0.05);
+        }
+        .back-btn i {
+            font-size: 14px;
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 12px 16px;
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            z-index: 999;
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 10px;
+            color: #5a6478;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 0;
+            min-width: 50px;
+            text-decoration: none;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: #E8B854;
+        }
+        .nav-item:hover {
+            color: #E8B854;
+        }
+
+        /* ===== ACHIEVEMENTS HEADER ===== */
+        .ach-header {
+            text-align: center;
+            padding: 6px 0;
+        }
+        .ach-header h2 {
+            color: #EDEFF3;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .ach-header p {
+            color: #9AA3B5;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .ach-header .total-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(232, 184, 84, 0.12);
+            border: 1px solid rgba(232, 184, 84, 0.3);
+            border-radius: 40px;
+            padding: 4px 16px;
+            font-size: 13px;
+            color: #E8B854;
+            margin-top: 8px;
+        }
+        .ach-header .total-badge span {
+            font-weight: 700;
+        }
+
+        /* ===== SEARCHABLE DROPDOWN ===== */
+        .search-dropdown {
+            position: relative;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        .search-dropdown input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #232938;
+            background: #0B0E14;
+            color: #EDEFF3;
+            font-size: 14px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .search-dropdown input:focus {
+            border-color: #E8B854;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.15);
+        }
+        .search-dropdown input::placeholder {
+            color: #5a6478;
+        }
+        .search-dropdown .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 999;
+            display: none;
+            margin-top: 4px;
+        }
+        .search-dropdown .dropdown-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .search-dropdown .dropdown-list::-webkit-scrollbar-track {
+            background: #0B0E14;
+            border-radius: 10px;
+        }
+        .search-dropdown .dropdown-list::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+        .search-dropdown .dropdown-list .item {
+            padding: 10px 14px;
+            cursor: pointer;
+            color: #9AA3B5;
+            font-size: 14px;
+            border-bottom: 1px solid #232938;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .search-dropdown .dropdown-list .item:hover {
+            background: #1a1f2a;
+            color: #EDEFF3;
+        }
+        .search-dropdown .dropdown-list .item:last-child {
+            border-bottom: none;
+        }
+        .search-dropdown.open .dropdown-list {
+            display: block;
+        }
+
+        /* ===== SECTION TABS ===== */
+        .section-tabs {
+            display: flex;
+            gap: 6px;
+            background: #0B0E14;
+            border-radius: 10px;
+            padding: 4px;
+            margin: 12px 0 16px;
+            border: 1px solid #232938;
+            flex-wrap: wrap;
+        }
+        .section-tabs .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #9AA3B5;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+            min-width: 100px;
+        }
+        .section-tabs .tab-btn.active {
+            background: #232938;
+            color: #EDEFF3;
+        }
+        .section-tabs .tab-btn:hover {
+            color: #EDEFF3;
+        }
+
+        /* ===== ACHIEVEMENT CARDS ===== */
+        .ach-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .ach-card {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 14px;
+            padding: 16px 14px;
+            text-align: center;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .ach-card:hover {
+            border-color: #E8B854;
+            transform: translateY(-4px);
+        }
+        .ach-card.locked {
+            opacity: 0.5;
+            filter: grayscale(0.8);
+        }
+        .ach-card.locked:hover {
+            opacity: 0.7;
+            filter: grayscale(0.5);
+        }
+        .ach-card.unlocked {
+            border-color: #00D17A;
+            box-shadow: 0 0 30px rgba(0, 209, 122, 0.06);
+        }
+        .ach-card .ach-badge {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .ach-card .ach-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .ach-card .ach-desc {
+            font-size: 12px;
+            color: #9AA3B5;
+            margin: 4px 0;
+        }
+        .ach-card .ach-reward {
+            font-size: 13px;
+            font-weight: 700;
+            color: #E8B854;
+            margin: 4px 0;
+        }
+        .ach-card .ach-status {
+            font-size: 11px;
+            padding: 3px 12px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+        .ach-card .ach-status.locked {
+            background: rgba(255, 77, 94, 0.12);
+            color: #FF4D5E;
+        }
+        .ach-card .ach-status.unlocked {
+            background: rgba(0, 209, 122, 0.12);
+            color: #00D17A;
+        }
+        .ach-card .ach-progress {
+            margin-top: 8px;
+            height: 4px;
+            background: #232938;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .ach-card .ach-progress .fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.6s ease;
+        }
+        .ach-card .ach-progress .fill.gold {
+            background: linear-gradient(90deg, #E8B854, #F5A623);
+        }
+        .ach-card .ach-progress .fill.green {
+            background: linear-gradient(90deg, #00D17A, #00b86a);
+        }
+        .ach-card .ach-progress-text {
+            font-size: 10px;
+            color: #5a6478;
+            margin-top: 2px;
+            text-align: right;
+        }
+
+        /* ===== HAPPY CLIENT MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+            text-align: center;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal .modal-header h3 {
+            color: #EDEFF3;
+            font-size: 20px;
+        }
+        .modal .modal-header .close-btn {
+            background: none;
+            border: none;
+            color: #9AA3B5;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal .modal-header .close-btn:hover {
+            color: #FF4D5E;
+        }
+        .modal .modal-body {
+            color: #9AA3B5;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .modal .modal-body .big-icon {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 12px;
+        }
+        .modal .modal-body .highlight {
+            color: #E8B854;
+            font-weight: 700;
+        }
+        .modal .modal-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            margin-top: 12px;
+        }
+        .modal .modal-btn:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        /* ===== LIVE CHAT STYLES ===== */
+        .chat-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            z-index: 999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D17A, #00b86a);
+            border: none;
+            color: #0B0E14;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: 0 4px 24px rgba(0, 209, 122, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 36px rgba(0, 209, 122, 0.5);
+        }
+        .chat-btn .pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(0, 209, 122, 0.3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .chat-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #FF4D5E;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 40px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 170px;
+            right: 24px;
+            width: 380px;
+            max-width: 90vw;
+            height: 520px;
+            max-height: 70vh;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        .chat-window.open {
+            display: flex;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #0B0E14, #1a1f2a);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+        }
+        .chat-header .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-header .info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0B0E14;
+        }
+        .chat-header .info .details .name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .chat-header .info .details .status {
+            font-size: 12px;
+            color: #00D17A;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .chat-header .close-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-header .close-btn:hover {
+            background: rgba(255, 77, 94, 0.1);
+            color: #FF4D5E;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: msgIn 0.3s ease;
+            position: relative;
+        }
+        @keyframes msgIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 8px rgba(232, 184, 84, 0.15);
+        }
+        .message.admin {
+            align-self: flex-start;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            border: 1px solid #2d2d44;
+            border-bottom-left-radius: 4px;
+        }
+        .message .msg-time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+        .message.user .msg-time {
+            color: rgba(11, 14, 20, 0.6);
+        }
+        .message.admin .msg-time {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 10px 16px;
+            background: #1a1f2a;
+            border-radius: 16px;
+            border: 1px solid #2d2d44;
+            gap: 4px;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator.active {
+            display: flex;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #9AA3B5;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        .chat-input {
+            padding: 12px 16px;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #232938;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .chat-input input:focus {
+            border-color: #E8B854;
+            box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.08);
+        }
+        .chat-input input::placeholder {
+            color: #5a6478;
+        }
+        .chat-input .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .chat-input .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== TOAST ===== */
+        .toast-msg {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            max-width: 90%;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+            white-space: pre-line;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #00D17A;
+            color: #0B0E14;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 14px;
+                margin: 8px 10px;
+            }
+            .ach-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .ach-card {
+                padding: 14px 12px;
+            }
+            .ach-card .ach-badge {
+                font-size: 32px;
+            }
+            .back-btn {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+            .section-tabs .tab-btn {
+                font-size: 11px;
+                padding: 8px;
+                flex: 1 1 45%;
+            }
+            .chat-window {
+                bottom: 140px;
+                right: 10px;
+                width: calc(100vw - 20px);
+                height: 60vh;
+            }
+            .chat-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+                bottom: 80px;
+                right: 16px;
+            }
+            .toast-msg {
+                bottom: 160px;
+                font-size: 12px;
+                padding: 12px 20px;
+                width: 90%;
+            }
+        }
+        @media (min-width: 481px) and (max-width: 768px) {
+            .ach-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOP HEADER ===== -->
+    <div class="top-header">
+        <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+        <div class="header-actions">
+            <button class="back-btn" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button class="icon-btn" onclick="location.href='notifications.html'">
+                <i class="fas fa-bell"></i>
+                <span class="badge">3</span>
+            </button>
+            <button class="icon-btn" onclick="location.href='profile.html'">
+                <i class="fas fa-user-circle" style="font-size:22px; color:#E8B854;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- ACHIEVEMENTS PAGE -->
+    <!-- ========================================================== -->
+
+    <div class="glass-card">
+        <div class="ach-header">
+            <h2>🏆 Achievements</h2>
+            <p>Unlock rewards as you grow your trading &amp; investment journey</p>
+            <div class="total-badge">
+                <i class="fas fa-trophy"></i>
+                <span id="totalUnlocked">0</span> / <span id="totalAchievements">0</span> Unlocked
+            </div>
+        </div>
+
+        <!-- ===== COUNTRY SEARCH DROPDOWN ===== -->
+        <div class="search-dropdown" id="countryDropdown">
+            <input type="text" id="countrySearch" placeholder="🌍 Select your country..." onclick="toggleDropdown()" oninput="filterCountries()" />
+            <div class="dropdown-list" id="countryList"></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="section-tabs">
+            <button class="tab-btn active" onclick="switchTab('trading')" id="tabTrading">📈 Trading</button>
+            <button class="tab-btn" onclick="switchTab('investment')" id="tabInvestment">🏢 Investment</button>
+        </div>
+
+        <!-- Trading Achievements -->
+        <div id="tradingAch">
+            <div class="ach-grid" id="tradingGrid"></div>
+        </div>
+
+        <!-- Investment Achievements -->
+        <div id="investmentAch" style="display:none;">
+            <div class="ach-grid" id="investmentGrid"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- LIVE CHAT WIDGET -->
+    <!-- ========================================================== -->
+
+    <button class="chat-btn" onclick="openChat()" id="chatBtn">
+        <span class="pulse"></span>
+        <i class="fas fa-comment-dots"></i>
+        <span class="badge">1</span>
+    </button>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="info">
+                <div class="avatar"><i class="fas fa-headset"></i></div>
+                <div class="details">
+                    <div class="name">SPARKX Support</div>
+                    <div class="status"><i class="fas fa-circle"></i> Online</div>
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message admin">
+                👋 Hello! Welcome to SPARKX Support.
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="message admin">
+                How can we help you today?
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BOTTOM NAVIGATION -->
+    <!-- ========================================================== -->
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <span class="nav-icon">🏠</span>Home
+        </a>
+        <a href="markets.html" class="nav-item">
+            <span class="nav-icon">📊</span>Markets
+        </a>
+        <a href="trade.html" class="nav-item">
+            <span class="nav-icon">⚡</span>Trade
+        </a>
+        <a href="wallet.html" class="nav-item">
+            <span class="nav-icon">💰</span>Wallet
+        </a>
+        <a href="profile.html" class="nav-item active">
+            <span class="nav-icon">👤</span>Profile
+        </a>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================================== -->
+    <script>
+        // ============================================================
+        //  COUNTRIES & CURRENCY
+        // ============================================================
+        const COUNTRIES = [
+            { name: '🇮🇳 India', code: 'in', symbol: '₹', baseUnit: 100000 },
+            { name: '🇺🇸 United States', code: 'us', symbol: '$', baseUnit: 1000 },
+            { name: '🇦🇪 UAE', code: 'ae', symbol: 'د.إ', baseUnit: 3670 },
+            { name: '🇸🇦 Saudi Arabia', code: 'sa', symbol: '﷼', baseUnit: 3750 },
+            { name: '🇬🇧 United Kingdom', code: 'uk', symbol: '£', baseUnit: 800 },
+            { name: '🇯🇵 Japan', code: 'jp', symbol: '¥', baseUnit: 150000 },
+            { name: '🇩🇪 Germany', code: 'de', symbol: '€', baseUnit: 920 },
+            { name: '🇫🇷 France', code: 'fr', symbol: '€', baseUnit: 920 },
+            { name: '🇸🇬 Singapore', code: 'sg', symbol: 'S$', baseUnit: 1350 },
+        ];
+
+        // ============================================================
+        //  ACHIEVEMENTS DATA
+        // ============================================================
+        const TRADING_ACHIEVEMENTS = [
+            { id: 't1', icon: '🥉', name: 'Bronze Trader', desc: 'Complete 1 trade', requirement: 1, reward: '5% Bonus' },
+            { id: 't2', icon: '🥈', name: 'Silver Trader', desc: 'Complete 5 trades', requirement: 5, reward: '10% Bonus' },
+            { id: 't3', icon: '🥇', name: 'Gold Trader', desc: 'Complete 10 trades', requirement: 10, reward: '15% Bonus' },
+            { id: 't4', icon: '💎', name: 'Diamond Trader', desc: 'Complete 25 trades', requirement: 25, reward: '25% Bonus' },
+            { id: 't5', icon: '👑', name: 'Elite Trader', desc: 'Complete 50 trades', requirement: 50, reward: '50% Bonus' },
+        ];
+
+        // ============================================================
+        //  STATE
+        // ============================================================
+        let currentCountry = 'in';
+        let currentTab = 'trading';
+        let userProgress = {
+            tradesCompleted: 12,
+            totalInvestment: 850000,
+        };
+
+        // ============================================================
+        //  GO HOME
+        // ============================================================
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+
+        // ============================================================
+        //  FORMAT AMOUNT WITH CURRENCY
+        // ============================================================
+        function formatCurrency(amount, countryCode) {
+            const country = COUNTRIES.find(c => c.code === countryCode);
+            if (!country) return '$' + amount.toLocaleString();
+
+            const symbol = country.symbol;
+
+            if (countryCode === 'in') {
+                if (amount >= 10000000) return symbol + (amount / 10000000).toFixed(2) + ' Cr';
+                if (amount >= 100000) return symbol + (amount / 100000).toFixed(2) + ' L';
+                return symbol + amount.toLocaleString('en-IN');
+            }
+            if (amount >= 1000000) return symbol + (amount / 1000000).toFixed(2) + 'M';
+            if (amount >= 1000) return symbol + (amount / 1000).toFixed(1) + 'K';
+            return symbol + amount.toLocaleString();
+        }
+
+        // ============================================================
+        //  COUNTRY DROPDOWN
+        // ============================================================
+        function toggleDropdown() {
+            const container = document.getElementById('countryDropdown');
+            container.classList.toggle('open');
+            if (container.classList.contains('open')) {
+                renderCountries(COUNTRIES);
+            }
+        }
+
+        function renderCountries(list) {
+            const listEl = document.getElementById('countryList');
+            listEl.innerHTML = '';
+            list.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'item';
+                div.textContent = c.name;
+                div.onclick = function() {
+                    selectCountry(c.code);
+                };
+                listEl.appendChild(div);
+            });
+        }
+
+        function filterCountries() {
+            const input = document.getElementById('countrySearch');
+            const val = input.value.toLowerCase();
+            const filtered = COUNTRIES.filter(c => c.name.toLowerCase().includes(val));
+            renderCountries(filtered);
+            document.getElementById('countryDropdown').classList.add('open');
+        }
+
+        function selectCountry(code) {
+            const country = COUNTRIES.find(c => c.code === code);
+            document.getElementById('countrySearch').value = country.name;
+            currentCountry = code;
+            document.getElementById('countryDropdown').classList.remove('open');
+            renderAllAchievements(code);
+        }
+
+        document.addEventListener('click', function(e) {
+            const dd = document.getElementById('countryDropdown');
+            if (dd && !dd.contains(e.target)) {
+                dd.classList.remove('open');
+            }
+        });
+
+        // ============================================================
+        //  GET INVESTMENT ACHIEVEMENTS (Country based)
+        // ============================================================
+        function getInvestmentAchievements(countryCode) {
+            const country = COUNTRIES.find(c => c.code === countryCode);
+            const base = country ? country.baseUnit : 100000;
+            const symbol = country ? country.symbol : '$';
+
+            return [
+                { id: 'i1', icon: '📊', name: 'Starter Investor', desc: `Invest ${symbol}${formatCurrency(base, countryCode)}`, requirement: base, reward: '2% Extra' },
+                { id: 'i2', icon: '📈', name: 'Growth Investor', desc: `Invest ${symbol}${formatCurrency(base * 5, countryCode)}`, requirement: base * 5, reward: '5% Extra' },
+                { id: 'i3', icon: '🏆', name: 'Wealth Builder', desc: `Invest ${symbol}${formatCurrency(base * 10, countryCode)}`, requirement: base * 10, reward: '8% Extra' },
+                { id: 'i4', icon: '💰', name: 'Millionaire Club', desc: `Invest ${symbol}${formatCurrency(base * 50, countryCode)}`, requirement: base * 50, reward: '12% Extra' },
+                { id: 'i5', icon: '👑', name: 'Crown Investor', desc: `Invest ${symbol}${formatCurrency(base * 100, countryCode)}`, requirement: base * 100, reward: '20% Extra' },
+            ];
+        }
+
+        // ============================================================
+        //  RENDER ALL ACHIEVEMENTS
+        // ============================================================
+        function renderAllAchievements(countryCode) {
+            renderTradingAchievements();
+            renderInvestmentAchievements(countryCode);
+        }
+
+        // ============================================================
+        //  SWITCH TAB
+        // ============================================================
+        function switchTab(tab) {
+            currentTab = tab;
+            if (tab === 'trading') {
+                document.getElementById('tradingAch').style.display = 'block';
+                document.getElementById('investmentAch').style.display = 'none';
+                document.getElementById('tabTrading').classList.add('active');
+                document.getElementById('tabInvestment').classList.remove('active');
+                renderTradingAchievements();
+            } else {
+                document.getElementById('tradingAch').style.display = 'none';
+                document.getElementById('investmentAch').style.display = 'block';
+                document.getElementById('tabInvestment').classList.add('active');
+                document.getElementById('tabTrading').classList.remove('active');
+                renderInvestmentAchievements(currentCountry);
+            }
+        }
+
+        // ============================================================
+        //  RENDER TRADING ACHIEVEMENTS
+        // ============================================================
+        function renderTradingAchievements() {
+            const container = document.getElementById('tradingGrid');
+            container.innerHTML = '';
+            let unlockedCount = 0;
+
+            TRADING_ACHIEVEMENTS.forEach(ach => {
+                const isUnlocked = userProgress.tradesCompleted >= ach.requirement;
+                if (isUnlocked) unlockedCount++;
+
+                const progress = Math.min((userProgress.tradesCompleted / ach.requirement) * 100, 100);
+                const statusClass = isUnlocked ? 'unlocked' : 'locked';
+                const statusText = isUnlocked ? '✅ Unlocked' : '🔒 Locked';
+                const progressColor = isUnlocked ? 'gold' : '';
+
+                const card = document.createElement('div');
+                card.className = `ach-card ${statusClass}`;
+                card.onclick = () => showHappyModal(ach, isUnlocked, 'trading');
+                card.innerHTML = `
+                    <span class="ach-badge">${ach.icon}</span>
+                    <div class="ach-name">${ach.name}</div>
+                    <div class="ach-desc">${ach.desc}</div>
+                    <div class="ach-reward">🎁 ${ach.reward}</div>
+                    <span class="ach-status ${statusClass}">${statusText}</span>
+                    <div class="ach-progress">
+                        <div class="fill ${progressColor}" style="width:${progress}%;"></div>
+                    </div>
+                    <div class="ach-progress-text">${Math.min(userProgress.tradesCompleted, ach.requirement)} / ${ach.requirement}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            if (currentTab === 'trading') {
+                document.getElementById('totalUnlocked').textContent = unlockedCount;
+                document.getElementById('totalAchievements').textContent = TRADING_ACHIEVEMENTS.length;
+            }
+        }
+
+        // ============================================================
+        //  RENDER INVESTMENT ACHIEVEMENTS (Country based)
+        // ============================================================
+        function renderInvestmentAchievements(countryCode) {
+            const container = document.getElementById('investmentGrid');
+            container.innerHTML = '';
+            const achievements = getInvestmentAchievements(countryCode);
+            const country = COUNTRIES.find(c => c.code === countryCode);
+
+            let unlockedCount = 0;
+
+            achievements.forEach(ach => {
+                const isUnlocked = userProgress.totalInvestment >= ach.requirement;
+                if (isUnlocked) unlockedCount++;
+
+                const progress = Math.min((userProgress.totalInvestment / ach.requirement) * 100, 100);
+                const statusClass = isUnlocked ? 'unlocked' : 'locked';
+                const statusText = isUnlocked ? '✅ Unlocked' : '🔒 Locked';
+                const progressColor = isUnlocked ? 'green' : '';
+
+                const card = document.createElement('div');
+                card.className = `ach-card ${statusClass}`;
+                card.onclick = () => showHappyModal(ach, isUnlocked, 'investment');
+                card.innerHTML = `
+                    <span class="ach-badge">${ach.icon}</span>
+                    <div class="ach-name">${ach.name}</div>
+                    <div class="ach-desc">${ach.desc}</div>
+                    <div class="ach-reward">🎁 ${ach.reward}</div>
+                    <span class="ach-status ${statusClass}">${statusText}</span>
+                    <div class="ach-progress">
+                        <div class="fill ${progressColor}" style="width:${progress}%;"></div>
+                    </div>
+                    <div class="ach-progress-text">${formatCurrency(Math.min(userProgress.totalInvestment, ach.requirement), countryCode)} / ${formatCurrency(ach.requirement, countryCode)}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            if (currentTab === 'investment') {
+                document.getElementById('totalUnlocked').textContent = unlockedCount;
+                document.getElementById('totalAchievements').textContent = achievements.length;
+            }
+        }
+
+        // ============================================================
+        //  HAPPY CLIENT MODAL
+        // ============================================================
+        function showHappyModal(ach, isUnlocked, type) {
+            const status = isUnlocked ? '🎉 Unlocked' : '🔒 Locked';
+            const color = isUnlocked ? '#00D17A' : '#FF4D5E';
+
+            document.getElementById('happyModalBody').innerHTML = `
+                <span class="big-icon">${isUnlocked ? '🎊' : '💪'}</span>
+                <p style="font-size:18px; color:#EDEFF3; font-weight:700;">${ach.name}</p>
+                <p style="font-size:14px; color:#9AA3B5;">${ach.desc}</p>
+                <br />
+                <p>🏷️ Status: <span style="color:${color}; font-weight:700;">${status}</span></p>
+                <p>🎁 Reward: <span class="highlight">${ach.reward}</span></p>
+                ${isUnlocked ? `
+                    <br />
+                    <div style="background:#0B0E14; padding:12px; border-radius:10px; border:1px solid #00D17A;">
+                        <p style="color:#00D17A; font-weight:700; font-size:16px;">🎊 Congratulations!</p>
+                        <p style="color:#9AA3B5; font-size:13px;">You have earned <strong style="color:#E8B854;">${ach.reward}</strong></p>
+                        <p style="color:#9AA3B5; font-size:13px;">Your progress is amazing! Keep going!</p>
+                    </div>
+                ` : `
+                    <br />
+                    <div style="background:#0B0E14; padding:12px; border-radius:10px; border:1px solid #232938;">
+                        <p style="color:#9AA3B5; font-size:13px;">💪 Keep going! You are close to unlocking this achievement.</p>
+                        <p style="color:#9AA3B5; font-size:12px;">🎯 Target: ${ach.desc}</p>
+                    </div>
+                `}
+                <br />
+                <button class="modal-btn" onclick="closeHappyModal()">
+                    ${isUnlocked ? '🚀 Continue Your Journey!' : '💪 Keep Going!'}
+                </button>
+            `;
+            document.getElementById('happyModal').classList.add('active');
+        }
+
+        function closeHappyModal() {
+            document.getElementById('happyModal').classList.remove('active');
+        }
+
+        document.getElementById('happyModal').addEventListener('click', function(e) {
+            if (e.target === this) closeHappyModal();
+        });
+
+        // ============================================================
+        //  LIVE CHAT FUNCTIONS
+        // ============================================================
+        let isChatOpen = false;
+        let messageCount = 2;
+
+        function openChat() {
+            showToast(
+                `💬 Live Chat Opened! 🎯\n\n` +
+                `Our customer service team is ready to assist you.\n` +
+                `Please wait for a representative to connect.\n\n` +
+                `⏳ Estimated wait time: 1-2 minutes`,
+                '#00D17A'
+            );
+
+            setTimeout(() => {
+                const window = document.getElementById('chatWindow');
+                const btn = document.getElementById('chatBtn');
+                isChatOpen = true;
+                window.classList.add('open');
+                const badge = btn.querySelector('.badge');
+                if (badge) badge.style.display = 'none';
+                document.getElementById('chatInput').focus();
+            }, 1000);
+        }
+
+        function closeChat() {
+            document.getElementById('chatWindow').classList.remove('open');
+            isChatOpen = false;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            addMessage(message, 'user');
+            input.value = '';
+        }
+
+        function addMessage(text, type) {
+            const container = document.getElementById('chatMessages');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const typing = document.getElementById('typingIndicator');
+            typing.classList.remove('active');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = `${text} <span class="msg-time">${time}</span>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            messageCount++;
+            updateBadge();
+        }
+
+        function updateBadge() {
+            const badge = document.querySelector('.chat-btn .badge');
+            if (!badge) return;
+            const unread = messageCount - 1;
+            if (unread > 0) {
+                badge.textContent = unread;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        //  TOAST
+        // ============================================================
+        function showToast(msg, color = '#00D17A') {
+            const existing = document.querySelector('.toast-msg');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.style.cssText = `
+                background: ${color};
+                color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+                border: 1px solid rgba(255,255,255,0.05);
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = '0.4s';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        document.getElementById('countrySearch').value = '🇮🇳 India';
+        renderAllAchievements('in');
+
+        console.log('🏆 SPARKX Achievements Page Loaded');
+        console.log('🌍 Countries:', COUNTRIES.length);
+        console.log('💬 Live Chat Professional Loaded');
+    </script>
+
+</body>
+</html>

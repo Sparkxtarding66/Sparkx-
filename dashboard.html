@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SparkX - Dashboard</title>
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <style>
+        /* ===== RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0B0E14;
+            color: #EDEFF3;
+            font-family: 'Inter', -apple-system, sans-serif;
+            padding: 16px;
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00D17A;
+            border-radius: 10px;
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: linear-gradient(145deg, #11151D, #0D1119);
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        .glass-card:hover {
+            border-color: #00D17A44;
+            box-shadow: 0 0 30px rgba(0, 209, 122, 0.05);
+        }
+
+        /* ===== HEADER ===== */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 4px 0;
+        }
+
+        .logo {
+            font-family: 'Spline Sans Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00D17A, #00A86B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo .x {
+            color: #00D17A;
+            -webkit-text-fill-color: #00D17A;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+        .header-icons span {
+            font-size: 22px;
+            cursor: pointer;
+            color: #9AA3B5;
+            transition: 0.3s;
+            position: relative;
+            padding: 6px;
+            border-radius: 50%;
+            background: #0B0E14;
+            border: 1px solid transparent;
+        }
+        .header-icons span:hover {
+            color: #00D17A;
+            border-color: #00D17A44;
+            background: #00D17A11;
+        }
+
+        .badge {
+            background: #FF4D5E;
+            color: #0B0E14;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 10px;
+            font-weight: 700;
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 20px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(255, 77, 94, 0.4);
+        }
+
+        /* ===== BALANCE ===== */
+        .balance-section {
+            text-align: center;
+            padding: 8px 0;
+        }
+        .balance-section .greeting {
+            color: #9AA3B5;
+            font-size: 14px;
+        }
+        .balance-section .greeting strong {
+            color: #EDEFF3;
+        }
+        .balance {
+            font-size: 44px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00D17A, #00A86B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+        .balance-sub {
+            color: #9AA3B5;
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            background: linear-gradient(135deg, #00D17A, #00A86B);
+            border: none;
+            color: #0B0E14;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+            box-shadow: 0 4px 20px rgba(0, 209, 122, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(0, 209, 122, 0.35);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #232938;
+            color: #EDEFF3;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+        .btn-outline:hover {
+            border-color: #00D17A;
+            color: #00D17A;
+            background: #00D17A11;
+        }
+
+        /* ===== 3 DOTS / CARDS (Now 4 Cards) ===== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 500px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dot-card {
+            background: linear-gradient(145deg, #11151D, #0D1119);
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 18px 16px;
+            text-align: center;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .dot-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, transparent 0%, transparent 100%);
+            transition: 0.5s;
+            opacity: 0;
+        }
+        .dot-card:hover {
+            border-color: #00D17A66;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 40px rgba(0, 209, 122, 0.08);
+        }
+        .dot-card:hover::before {
+            opacity: 1;
+        }
+
+        .dot-card .dot-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .dot-card .dot-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #EDEFF3;
+        }
+        .dot-card .dot-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        .dot-card .dot-value.green {
+            color: #00D17A;
+        }
+        .dot-card .dot-value.blue {
+            color: #5A8CFF;
+        }
+        .dot-card .dot-value.gold {
+            color: #F1C40F;
+        }
+        .dot-card .dot-value.pink {
+            color: #FF6B9D;
+        }
+        .dot-card .dot-value.purple {
+            color: #A78BFA;
+        }
+        .dot-card .dot-sub {
+            font-size: 11px;
+            color: #9AA3B5;
+            margin-top: 2px;
+        }
+
+        .dot-card.glow-green:hover {
+            border-color: #00D17A;
+            box-shadow: 0 0 40px rgba(0, 209, 122, 0.15);
+        }
+        .dot-card.glow-blue:hover {
+            border-color: #5A8CFF;
+            box-shadow: 0 0 40px rgba(90, 140, 255, 0.15);
+        }
+        .dot-card.glow-gold:hover {
+            border-color: #F1C40F;
+            box-shadow: 0 0 40px rgba(241, 196, 15, 0.15);
+        }
+        .dot-card.glow-pink:hover {
+            border-color: #FF6B9D;
+            box-shadow: 0 0 40px rgba(255, 107, 157, 0.15);
+        }
+        .dot-card.glow-purple:hover {
+            border-color: #A78BFA;
+            box-shadow: 0 0 40px rgba(167, 139, 250, 0.15);
+        }
+
+        /* ===== ASSET CARDS ===== */
+        .asset-card {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+            transition: 0.3s;
+        }
+        .asset-card:hover {
+            border-color: #00D17A44;
+            transform: translateY(-2px);
+        }
+        .asset-card .asset-symbol {
+            font-size: 13px;
+            color: #9AA3B5;
+        }
+        .asset-card .price {
+            font-weight: 700;
+            font-size: 18px;
+            margin-top: 4px;
+        }
+        .asset-card .change {
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .asset-card .change.up {
+            color: #00D17A;
+        }
+        .asset-card .change.down {
+            color: #FF4D5E;
+        }
+
+        .top-assets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        /* ===== CHART ===== */
+        .chart-container {
+            height: 320px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 4px;
+            border: 1px solid #1a1f2e;
+        }
+
+        /* ===== QUICK ACTIONS ===== */
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .quick-actions .btn-primary,
+        .quick-actions .btn-outline {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* ===== LIVE MARKET ===== */
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #1a1f2e;
+            transition: 0.3s;
+        }
+        .market-item:last-child {
+            border-bottom: none;
+        }
+        .market-item:hover {
+            padding-left: 8px;
+            border-color: #00D17A33;
+        }
+        .market-item .market-name {
+            font-weight: 500;
+        }
+        .market-item .market-price {
+            font-weight: 600;
+        }
+        .market-item .market-change {
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .market-item .market-change.up {
+            color: #00D17A;
+            background: #00D17A22;
+        }
+        .market-item .market-change.down {
+            color: #FF4D5E;
+            background: #FF4D5E22;
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0B0E14;
+            border-top: 1px solid #1a1f2e;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px;
+            z-index: 999;
+            backdrop-filter: blur(20px);
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 10px;
+            color: #9AA3B5;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 12px;
+            border-radius: 12px;
+            position: relative;
+        }
+        .nav-item:hover {
+            color: #EDEFF3;
+        }
+        .nav-item.active {
+            color: #00D17A;
+        }
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background: #00D17A;
+            border-radius: 10px;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* ============================================================ */
+        /* ===== SIDEBAR ===== */
+        /* ============================================================ */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 320px;
+            height: 100%;
+            background: #11151D;
+            border-right: 1px solid #1a1f2e;
+            padding: 20px 18px;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #1a1f2e;
+        }
+        .sidebar-header .sidebar-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #00D17A;
+        }
+        .sidebar-header .close-btn {
+            font-size: 28px;
+            cursor: pointer;
+            color: #9AA3B5;
+            transition: 0.3s;
+            padding: 4px;
+        }
+        .sidebar-header .close-btn:hover {
+            color: #EDEFF3;
+            transform: rotate(90deg);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 0 16px;
+            border-bottom: 1px solid #1a1f2e;
+            margin-bottom: 12px;
+        }
+        .user-profile .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D17A, #00A86B);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #0B0E14;
+            flex-shrink: 0;
+        }
+        .user-profile .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .user-profile .user-info .name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #EDEFF3;
+        }
+        .user-profile .user-info .email {
+            font-size: 12px;
+            color: #9AA3B5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menu-section {
+            color: #555;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #1a1f2e;
+            color: #9AA3B5;
+            font-size: 14px;
+            text-decoration: none;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .menu-item:hover {
+            color: #EDEFF3;
+            padding-left: 6px;
+        }
+        .menu-item .menu-icon {
+            font-size: 18px;
+            width: 28px;
+            text-align: center;
+        }
+
+        .sidebar-dots {
+            margin: 12px 0 8px;
+            padding: 12px 0;
+            border-top: 1px solid #1a1f2e;
+            border-bottom: 1px solid #1a1f2e;
+        }
+        .sidebar-dots .dots-title {
+            font-size: 11px;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .sidebar-dot-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 8px;
+            border-radius: 10px;
+            transition: 0.3s;
+            cursor: pointer;
+            margin-bottom: 4px;
+        }
+        .sidebar-dot-item:hover {
+            background: #00D17A11;
+        }
+        .sidebar-dot-item .dot-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-dot-item .dot-left .dot-icon-sm {
+            font-size: 20px;
+        }
+        .sidebar-dot-item .dot-left .dot-label {
+            font-size: 14px;
+            color: #EDEFF3;
+        }
+        .sidebar-dot-item .dot-value-sm {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .sidebar-dot-item .dot-value-sm.green {
+            color: #00D17A;
+        }
+        .sidebar-dot-item .dot-value-sm.blue {
+            color: #5A8CFF;
+        }
+        .sidebar-dot-item .dot-value-sm.gold {
+            color: #F1C40F;
+        }
+        .sidebar-dot-item .dot-value-sm.purple {
+            color: #A78BFA;
+        }
+
+        .logout-item {
+            color: #FF4D5E;
+            border-bottom: none;
+            margin-top: 4px;
+        }
+        .logout-item:hover {
+            color: #ff1744;
+        }
+
+        /* ===== OVERLAY ===== */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1500;
+            display: none;
+            backdrop-filter: blur(4px);
+        }
+        .overlay.open {
+            display: block;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .balance {
+                font-size: 32px;
+            }
+            .top-assets .asset-card {
+                min-width: 80px;
+                padding: 12px;
+            }
+            .asset-card .price {
+                font-size: 15px;
+            }
+            .quick-actions .btn-primary,
+            .quick-actions .btn-outline {
+                min-width: 70px;
+                font-size: 12px;
+                padding: 10px 12px;
+            }
+            .chart-container {
+                height: 220px;
+            }
+            .bottom-nav .nav-item .nav-icon {
+                font-size: 18px;
+            }
+            .bottom-nav .nav-item {
+                font-size: 9px;
+                padding: 2px 8px;
+            }
+            .dot-card .dot-value {
+                font-size: 20px;
+            }
+            .dot-card .dot-icon {
+                font-size: 24px;
+            }
+            .sidebar {
+                width: 280px;
+                padding: 16px;
+            }
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 400px) {
+            .top-assets {
+                flex-direction: column;
+            }
+            .top-assets .asset-card {
+                min-width: 100%;
+            }
+            .quick-actions {
+                flex-direction: column;
+            }
+            .quick-actions .btn-primary,
+            .quick-actions .btn-outline {
+                min-width: 100%;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== CONTAINER ===== -->
+<div class="container">
+
+    <!-- ===== HEADER ===== -->
+    <div class="top-header">
+        <div class="logo">Spark<span class="x">X</span></div>
+        <div class="header-icons">
+            <span onclick="toggleSidebar()" title="Menu">☰</span>
+            <span onclick="location.href='notifications.html'" title="Notifications">
+                🔔<span class="badge">3</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- ===== BALANCE SECTION ===== -->
+    <div class="glass-card balance-section">
+        <p class="greeting">👋 Welcome back, <strong id="userName">User</strong>!</p>
+        <div class="balance" id="walletBalance">$12,847.00</div>
+        <div class="balance-sub">💰 Available Balance</div>
+    </div>
+
+    <!-- ===== 4 DOTS / CARDS (Portfolio, Referrals, Earnings, Funds) ===== -->
+    <div class="cards-grid">
+        <!-- Card 1: Portfolio -->
+        <div class="dot-card glow-green" onclick="location.href='portfolio.html'">
+            <span class="dot-icon">📊</span>
+            <div class="dot-title">Portfolio</div>
+            <div class="dot-value green" id="portfolioValue">$12,847</div>
+            <div class="dot-sub">▲ +12.5% this month</div>
+        </div>
+
+        <!-- Card 2: Referrals -->
+        <div class="dot-card glow-gold" onclick="location.href='referrals.html'">
+            <span class="dot-icon">👥</span>
+            <div class="dot-title">Referrals</div>
+            <div class="dot-value gold" id="referralCount">0</div>
+            <div class="dot-sub">🌟 Invite friends & earn</div>
+        </div>
+
+        <!-- Card 3: Earnings -->
+        <div class="dot-card glow-blue" onclick="location.href='earnings.html'">
+            <span class="dot-icon">💎</span>
+            <div class="dot-title">Earnings</div>
+            <div class="dot-value blue" id="earningAmount">$0</div>
+            <div class="dot-sub">💰 From referrals</div>
+        </div>
+
+        <!-- Card 4: Funds (New) -->
+        <div class="dot-card glow-purple" onclick="location.href='funds.html'">
+            <span class="dot-icon">💳</span>
+            <div class="dot-title">Funds</div>
+            <div class="dot-value purple" id="fundsAmount">$0</div>
+            <div class="dot-sub">💵 Total invested</div>
+        </div>
+    </div>
+
+    <!-- ===== TOP ASSETS ===== -->
+    <div class="top-assets">
+        <div class="asset-card">
+            <div class="asset-symbol">₿ BTC/USDT</div>
+            <div class="price" id="btcPrice">$59,626.00</div>
+            <div class="change up" id="btcChange">+2.5%</div>
+        </div>
+        <div class="asset-card">
+            <div class="asset-symbol">⟠ ETH/USDT</div>
+            <div class="price" id="ethPrice">$1,567.04</div>
+            <div class="change down" id="ethChange">-1.2%</div>
+        </div>
+        <div class="asset-card">
+            <div class="asset-symbol">✕ XRP/USDT</div>
+            <div class="price" id="xrpPrice">$1.0440</div>
+            <div class="change up" id="xrpChange">+3.0%</div>
+        </div>
+    </div>
+
+    <!-- ===== QUICK ACTIONS ===== -->
+    <div style="margin:12px 0;">
+        <div class="quick-actions">
+            <button class="btn-primary" onclick="location.href='trade.html'">⚡ Trade</button>
+            <button class="btn-primary" onclick="location.href='deposit.html'">💰 Deposit</button>
+            <button class="btn-outline" onclick="location.href='withdraw.html'">💸 Withdraw</button>
+        </div>
+    </div>
+
+    <!-- ===== LIVE CHART ===== -->
+    <div class="glass-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:15px; font-weight:600;">📈 Live Chart</span>
+            <span style="font-size:12px; color:#9AA3B5; background:#0B0E14; padding:4px 12px; border-radius:20px;">BTC/USDT</span>
+        </div>
+        <div class="chart-container">
+            <div id="tradingview_chart"></div>
+        </div>
+    </div>
+
+    <!-- ===== LIVE MARKET ===== -->
+    <div class="glass-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h4 style="font-size:16px;">📊 Live Market</h4>
+            <span style="font-size:11px; color:#9AA3B5; background:#00D17A22; padding:4px 12px; border-radius:20px; color:#00D17A;">● LIVE</span>
+        </div>
+
+        <div class="market-item">
+            <span class="market-name">🐕 DOGE/USDT</span>
+            <span class="market-price" id="dogePrice">$0.07504</span>
+            <span class="market-change down" id="dogeChange">-4.56%</span>
+        </div>
+        <div class="market-item">
+            <span class="market-name">🔷 LTC/USDT</span>
+            <span class="market-price" id="ltcPrice">$40.51</span>
+            <span class="market-change down" id="ltcChange">-3.43%</span>
+        </div>
+        <div class="market-item">
+            <span class="market-name">☀️ SOL/USDT</span>
+            <span class="market-price" id="solPrice">$180.00</span>
+            <span class="market-change up" id="solChange">+0.8%</span>
+        </div>
+        <div class="market-item">
+            <span class="market-name">🔶 ADA/USDT</span>
+            <span class="market-price" id="adaPrice">$0.4520</span>
+            <span class="market-change up" id="adaChange">+2.1%</span>
+        </div>
+        <div class="market-item">
+            <span class="market-name">🟣 DOT/USDT</span>
+            <span class="market-price" id="dotPrice">$6.82</span>
+            <span class="market-change down" id="dotChange">-1.8%</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===== BOTTOM NAVIGATION ===== -->
+<div class="bottom-nav">
+    <div class="nav-item active" onclick="location.href='dashboard.html'">
+        <span class="nav-icon">🏠</span>Home
+    </div>
+    <div class="nav-item" onclick="location.href='markets.html'">
+        <span class="nav-icon">📊</span>Markets
+    </div>
+    <div class="nav-item" onclick="location.href='trade.html'">
+        <span class="nav-icon">⚡</span>Trade
+    </div>
+    <div class="nav-item" onclick="location.href='wallet.html'">
+        <span class="nav-icon">💰</span>Wallet
+    </div>
+    <div class="nav-item" onclick="location.href='profile.html'">
+        <span class="nav-icon">👤</span>Profile
+    </div>
+</div>
+
+<!-- ===== OVERLAY ===== -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ============================================================ -->
+<!-- ===== SIDEBAR ===== -->
+<!-- ============================================================ -->
+<div class="sidebar" id="sidebar">
+
+    <div class="sidebar-header">
+        <span class="sidebar-title">📋 Menu</span>
+        <span class="close-btn" onclick="closeSidebar()">✕</span>
+    </div>
+
+    <div class="user-profile">
+        <div class="avatar" id="sidebarAvatar">J</div>
+        <div class="user-info">
+            <div class="name" id="sidebarName">John Doe</div>
+            <div class="email" id="sidebarEmail">john@example.com</div>
+        </div>
+    </div>
+
+    <div class="menu-section">Main</div>
+    <div class="menu-item" onclick="location.href='dashboard.html'">
+        <span class="menu-icon">🏠</span> Home
+    </div>
+    <div class="menu-item" onclick="location.href='markets.html'">
+        <span class="menu-icon">📊</span> Markets
+    </div>
+    <div class="menu-item" onclick="location.href='trade.html'">
+        <span class="menu-icon">⚡</span> Trade
+    </div>
+    <div class="menu-item" onclick="location.href='wallet.html'">
+        <span class="menu-icon">💰</span> Wallet
+    </div>
+    <div class="menu-item" onclick="location.href='profile.html'">
+        <span class="menu-icon">👤</span> Profile
+    </div>
+
+    <div class="menu-section">Invest & Earn</div>
+    <div class="menu-item" onclick="location.href='plans.html'">
+        <span class="menu-icon">📊</span> Plans
+    </div>
+    <div class="menu-item" onclick="location.href='achievements.html'">
+        <span class="menu-icon">🏆</span> Achievements
+    </div>
+
+    <div class="menu-section">Account</div>
+    <div class="menu-item" onclick="location.href='profile.html'">
+        <span class="menu-icon">👤</span> Profile
+    </div>
+    <div class="menu-item" onclick="location.href='kyc.html'">
+        <span class="menu-icon">🆔</span> KYC
+    </div>
+    <div class="menu-item" onclick="location.href='security.html'">
+        <span class="menu-icon">🔒</span> Security
+    </div>
+
+    <!-- ===== 4 DOTS INSIDE SIDEBAR ===== -->
+    <div class="sidebar-dots">
+        <div class="dots-title">⚡ Quick Stats</div>
+
+        <div class="sidebar-dot-item" onclick="location.href='portfolio.html'">
+            <div class="dot-left">
+                <span class="dot-icon-sm">📊</span>
+                <span class="dot-label">Portfolio</span>
+            </div>
+            <span class="dot-value-sm green" id="sidebarPortfolio">$12,847</span>
+        </div>
+
+        <div class="sidebar-dot-item" onclick="location.href='referrals.html'">
+            <div class="dot-left">
+                <span class="dot-icon-sm">👥</span>
+                <span class="dot-label">Referrals</span>
+            </div>
+            <span class="dot-value-sm gold" id="sidebarReferrals">0</span>
+        </div>
+
+        <div class="sidebar-dot-item" onclick="location.href='earnings.html'">
+            <div class="dot-left">
+                <span class="dot-icon-sm">💎</span>
+                <span class="dot-label">Earnings</span>
+            </div>
+            <span class="dot-value-sm blue" id="sidebarEarnings">$0</span>
+        </div>
+
+        <div class="sidebar-dot-item" onclick="location.href='funds.html'">
+            <div class="dot-left">
+                <span class="dot-icon-sm">💳</span>
+                <span class="dot-label">Funds</span>
+            </div>
+            <span class="dot-value-sm purple" id="sidebarFunds">$0</span>
+        </div>
+    </div>
+
+    <div class="menu-item logout-item" onclick="logout()">
+        <span class="menu-icon">🚪</span> Sign Out
+    </div>
+
+</div>
+
+<script>
+    // ============================================================
+    // SIDEBAR
+    // ============================================================
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('open');
+    }
+
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('overlay').classList.remove('open');
+    }
+
+    // ============================================================
+    // USER DATA
+    // ============================================================
+    function getUsers() {
+        return JSON.parse(localStorage.getItem('sparkx_users')) || [];
+    }
+
+    function getLoggedInUser() {
+        const id = localStorage.getItem('sparkx_logged_in');
+        if (!id) return null;
+        const users = getUsers();
+        return users.find(u => u.id === id) || null;
+    }
+
+    function loadUser() {
+        const user = getLoggedInUser();
+        if (!user) {
+            window.location.href = 'index.html';
+            return;
+        }
+
+        const name = user.name || 'User';
+        const email = user.contact || 'user@example.com';
+        const balance = user.balance || 12847;
+        const initial = name.charAt(0).toUpperCase();
+
+        // Main Page
+        document.getElementById('userName').innerText = name;
+        document.getElementById('walletBalance').innerText = '$' + balance.toFixed(2);
+
+        // Sidebar
+        document.getElementById('sidebarName').innerText = name;
+        document.getElementById('sidebarEmail').innerText = email;
+        document.getElementById('sidebarAvatar').innerText = initial;
+
+        // 4 Dots (Main)
+        document.getElementById('portfolioValue').innerText = '$' + balance.toFixed(2);
+
+        const users = getUsers();
+        const referred = users.filter(u => u.referredBy === user.referralCode);
+        const earnings = referred.length * 5;
+        document.getElementById('referralCount').innerText = referred.length;
+        document.getElementById('earningAmount').innerText = '$' + earnings;
+
+        // Funds (Total invested = balance + earnings)
+        const funds = balance + earnings;
+        document.getElementById('fundsAmount').innerText = '$' + funds.toFixed(2);
+
+        // 4 Dots (Sidebar)
+        document.getElementById('sidebarPortfolio').innerText = '$' + balance.toFixed(2);
+        document.getElementById('sidebarReferrals').innerText = referred.length;
+        document.getElementById('sidebarEarnings').innerText = '$' + earnings;
+        document.getElementById('sidebarFunds').innerText = '$' + funds.toFixed(2);
+
+        console.log('✅ Dashboard loaded for:', user.name);
+    }
+
+    function logout() {
+        localStorage.removeItem('sparkx_logged_in');
+        window.location.href = 'index.html';
+    }
+
+    // ============================================================
+    // TRADINGVIEW CHART
+    // ============================================================
+    new TradingView.widget({
+        autosize: false,
+        width: "100%",
+        height: 320,
+        symbol: "BITSTAMP:BTCUSD",
+        interval: "5",
+        timezone: "Etc/UTC",
+        theme: "dark",
+        style: "1",
+        locale: "en",
+        toolbar_bg: "#0B0E14",
+        enable_publishing: false,
+        hide_top_toolbar: true,
+        hide_legend: true,
+        save_image: false,
+        container_id: "tradingview_chart"
+    });
+
+    // ============================================================
+    // FETCH CRYPTO PRICES - REAL TIME
+    // ============================================================
+    async function fetchPrices() {
+        try {
+            const res = await fetch(
+                'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,ripple,dogecoin,litecoin,solana,cardano,polkadot&vs_currencies=usd&include_24hr_change=true'
+            );
+            const data = await res.json();
+
+            // BTC
+            if (data.bitcoin) {
+                document.getElementById('btcPrice').innerText = '$' + data.bitcoin.usd.toFixed(2);
+                updateChange('btcChange', data.bitcoin.usd_24hr_change);
+            }
+
+            // ETH
+            if (data.ethereum) {
+                document.getElementById('ethPrice').innerText = '$' + data.ethereum.usd.toFixed(2);
+                updateChange('ethChange', data.ethereum.usd_24hr_change);
+            }
+
+            // XRP
+            if (data.ripple) {
+                document.getElementById('xrpPrice').innerText = '$' + data.ripple.usd.toFixed(4);
+                updateChange('xrpChange', data.ripple.usd_24hr_change);
+            }
+
+            // DOGE
+            if (data.dogecoin) {
+                document.getElementById('dogePrice').innerText = '$' + data.dogecoin.usd.toFixed(5);
+                updateMarketChange('dogeChange', data.dogecoin.usd_24hr_change);
+            }
+
+            // LTC
+            if (data.litecoin) {
+                document.getElementById('ltcPrice').innerText = '$' + data.litecoin.usd.toFixed(2);
+                updateMarketChange('ltcChange', data.litecoin.usd_24hr_change);
+            }
+
+            // SOL
+            if (data.solana) {
+                document.getElementById('solPrice').innerText = '$' + data.solana.usd.toFixed(2);
+                updateMarketChange('solChange', data.solana.usd_24hr_change);
+            }
+
+            // ADA
+            if (data.cardano) {
+                document.getElementById('adaPrice').innerText = '$' + data.cardano.usd.toFixed(4);
+                updateMarketChange('adaChange', data.cardano.usd_24hr_change);
+            }
+
+            // DOT
+            if (data.polkadot) {
+                document.getElementById('dotPrice').innerText = '$' + data.polkadot.usd.toFixed(2);
+                updateMarketChange('dotChange', data.polkadot.usd_24hr_change);
+            }
+
+        } catch (e) {
+            console.log('⚠️ Price fetch failed:', e);
+        }
+    }
+
+    function updateChange(elementId, change) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        if (change >= 0) {
+            el.className = 'change up';
+            el.innerText = '+' + change.toFixed(1) + '%';
+        } else {
+            el.className = 'change down';
+            el.innerText = change.toFixed(1) + '%';
+        }
+    }
+
+    function updateMarketChange(elementId, change) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        if (change >= 0) {
+            el.className = 'market-change up';
+            el.innerText = '+' + change.toFixed(2) + '%';
+        } else {
+            el.className = 'market-change down';
+            el.innerText = change.toFixed(2) + '%';
+        }
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    loadUser();
+    fetchPrices();
+    setInterval(fetchPrices, 30000);
+</script>
+
+</body>
+</html>

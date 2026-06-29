@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPARKX - Security</title>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0B0E14;
+            color: #EDEFF3;
+            padding-bottom: 70px;
+            min-height: 100vh;
+        }
+
+        .top-header {
+            background: #0B0E14;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo i {
+            -webkit-text-fill-color: initial;
+            color: #E8B854;
+            margin-right: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 1px solid #232938;
+            border-radius: 40px;
+            padding: 6px 16px;
+            color: #9AA3B5;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-btn:hover {
+            border-color: #E8B854;
+            color: #EDEFF3;
+            background: rgba(232, 184, 84, 0.05);
+        }
+        .back-btn i {
+            font-size: 14px;
+        }
+
+        .header-actions .icon-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+        .header-actions .icon-btn:hover {
+            color: #E8B854;
+        }
+
+        .glass-card {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 12px 16px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            z-index: 999;
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 10px;
+            color: #5a6478;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 0;
+            min-width: 50px;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: #E8B854;
+        }
+        .nav-item:hover {
+            color: #E8B854;
+        }
+
+        .security-header {
+            text-align: center;
+            padding: 6px 0;
+        }
+        .security-header h2 {
+            color: #EDEFF3;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .security-header p {
+            color: #9AA3B5;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .security-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #232938;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .security-item:last-child {
+            border-bottom: none;
+        }
+        .security-item:hover {
+            color: #E8B854;
+        }
+        .security-item .left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .security-item .left .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #0B0E14;
+            border: 1px solid #232938;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #E8B854;
+            flex-shrink: 0;
+        }
+        .security-item .left .text .title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #EDEFF3;
+        }
+        .security-item .left .text .sub {
+            font-size: 12px;
+            color: #9AA3B5;
+        }
+        .security-item .right .arrow {
+            color: #5a6478;
+            font-size: 14px;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal .modal-header h3 {
+            color: #EDEFF3;
+            font-size: 18px;
+        }
+        .modal .modal-header .close-btn {
+            background: none;
+            border: none;
+            color: #9AA3B5;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal .modal-header .close-btn:hover {
+            color: #FF4D5E;
+        }
+        .modal .form-group {
+            margin-bottom: 14px;
+        }
+        .modal .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #9AA3B5;
+            margin-bottom: 4px;
+        }
+        .modal .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #232938;
+            background: #0B0E14;
+            color: #EDEFF3;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .modal .form-group input:focus {
+            border-color: #E8B854;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.15);
+        }
+        .modal .btn-action {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            margin-top: 4px;
+        }
+        .modal .btn-action:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        /* ===== TOAST ===== */
+        .toast-msg {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 13px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            max-width: 90%;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+            white-space: pre-line;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 14px;
+                margin: 8px 10px;
+            }
+            .security-item {
+                padding: 12px 0;
+            }
+            .security-item .left .icon {
+                width: 34px;
+                height: 34px;
+                font-size: 15px;
+            }
+            .security-item .left .text .title {
+                font-size: 13px;
+            }
+            .security-item .left .text .sub {
+                font-size: 11px;
+            }
+            .back-btn {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOP HEADER ===== -->
+    <div class="top-header">
+        <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+        <div class="header-actions">
+            <button class="back-btn" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button class="icon-btn" onclick="showToast('🔍 Search coming soon!', '#E8B854')">
+                <i class="fas fa-search"></i>
+            </button>
+            <button class="icon-btn" onclick="showToast('🔔 No new notifications', '#E8B854')">
+                <i class="fas fa-bell"></i>
+            </button>
+            <button class="icon-btn" onclick="location.href='profile.html'">
+                <i class="fas fa-user-circle" style="font-size:22px; color:#E8B854;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- SECURITY PAGE -->
+    <!-- ========================================================== -->
+
+    <div class="glass-card">
+        <div class="security-header">
+            <h2>🔐 Security Settings</h2>
+            <p>Manage your account security and privacy</p>
+        </div>
+
+        <!-- ===== CHANGE PASSWORD ===== -->
+        <div class="security-item" onclick="openPasswordModal()">
+            <div class="left">
+                <span class="icon"><i class="fas fa-key"></i></span>
+                <div class="text">
+                    <div class="title">Change Password</div>
+                    <div class="sub">Update your account password</div>
+                </div>
+            </div>
+            <div class="right">
+                <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+            </div>
+        </div>
+
+        <!-- ===== LOGIN ACTIVITY ===== -->
+        <div class="security-item" onclick="openLoginActivityModal()">
+            <div class="left">
+                <span class="icon"><i class="fas fa-history"></i></span>
+                <div class="text">
+                    <div class="title">Login Activity</div>
+                    <div class="sub">View your recent login history</div>
+                </div>
+            </div>
+            <div class="right">
+                <span style="font-size:12px; color:#9AA3B5;">Last: 2 hours ago</span>
+                <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- CHANGE PASSWORD MODAL -->
+    <!-- ========================================================== -->
+    <div class="modal-overlay" id="passwordModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>🔑 Change Password</h3>
+                <button class="close-btn" onclick="closePasswordModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" id="currentPassword" placeholder="Enter current password" />
+            </div>
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="newPassword" placeholder="Enter new password" />
+            </div>
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm new password" />
+            </div>
+            <button class="btn-action" onclick="changePassword()">
+                <i class="fas fa-save"></i> Update Password
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- LOGIN ACTIVITY MODAL -->
+    <!-- ========================================================== -->
+    <div class="modal-overlay" id="loginActivityModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>📋 Login Activity</h3>
+                <button class="close-btn" onclick="closeLoginActivityModal()">&times;</button>
+            </div>
+            <div style="margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #232938;">
+                    <div>
+                        <div style="font-weight:600; color:#EDEFF3;">✅ Successful Login</div>
+                        <div style="font-size:12px; color:#9AA3B5;">Chrome · New York, USA</div>
+                    </div>
+                    <div style="font-size:12px; color:#9AA3B5;">2 hours ago</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #232938;">
+                    <div>
+                        <div style="font-weight:600; color:#EDEFF3;">✅ Successful Login</div>
+                        <div style="font-size:12px; color:#9AA3B5;">Safari · London, UK</div>
+                    </div>
+                    <div style="font-size:12px; color:#9AA3B5;">5 days ago</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #232938;">
+                    <div>
+                        <div style="font-weight:600; color:#EDEFF3;">✅ Successful Login</div>
+                        <div style="font-size:12px; color:#9AA3B5;">Chrome · Dubai, UAE</div>
+                    </div>
+                    <div style="font-size:12px; color:#9AA3B5;">2 weeks ago</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:10px 0;">
+                    <div>
+                        <div style="font-weight:600; color:#FF4D5E;">❌ Failed Login Attempt</div>
+                        <div style="font-size:12px; color:#9AA3B5;">Unknown Device · Moscow, RU</div>
+                    </div>
+                    <div style="font-size:12px; color:#9AA3B5;">1 month ago</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BOTTOM NAVIGATION -->
+    <!-- ========================================================== -->
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='index.html'">
+            <span class="nav-icon">🏠</span>Home
+        </div>
+        <div class="nav-item" onclick="location.href='markets.html'">
+            <span class="nav-icon">📊</span>Markets
+        </div>
+        <div class="nav-item" onclick="location.href='trade.html'">
+            <span class="nav-icon">⚡</span>Trade
+        </div>
+        <div class="nav-item" onclick="location.href='wallet.html'">
+            <span class="nav-icon">💰</span>Wallet
+        </div>
+        <div class="nav-item active" onclick="location.href='security.html'">
+            <span class="nav-icon">🔐</span>Security
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================================== -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB__QV3x6PW9LcnIj8051LAU1BSO__Djvg",
+            authDomain: "sprakx-trading.firebaseapp.com",
+            projectId: "sprakx-trading",
+            storageBucket: "sprakx-trading.firebasestorage.app",
+            messagingSenderId: "104560124921",
+            appId: "1:104560124921:web:48b449fd88386c801ad328"
+        };
+        firebase.initializeApp(firebaseConfig);
+
+        // ============================================================
+        //  GO HOME
+        // ============================================================
+        function goHome() {
+            showToast('🏠 Going back to Home...', '#E8B854');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 400);
+        }
+
+        // ============================================================
+        //  CHANGE PASSWORD
+        // ============================================================
+        function openPasswordModal() {
+            document.getElementById('passwordModal').classList.add('active');
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        }
+
+        function changePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+
+            if (!current) {
+                showToast('⚠️ Please enter current password.', '#FF4D5E');
+                return;
+            }
+            if (!newPwd || newPwd.length < 6) {
+                showToast('⚠️ Password must be at least 6 characters.', '#FF4D5E');
+                return;
+            }
+            if (newPwd !== confirm) {
+                showToast('⚠️ Passwords do not match.', '#FF4D5E');
+                return;
+            }
+
+            showToast('✅ Password changed successfully!', '#00D17A');
+            closePasswordModal();
+        }
+
+        document.getElementById('passwordModal').addEventListener('click', function(e) {
+            if (e.target === this) closePasswordModal();
+        });
+
+        // ============================================================
+        //  LOGIN ACTIVITY
+        // ============================================================
+        function openLoginActivityModal() {
+            document.getElementById('loginActivityModal').classList.add('active');
+        }
+
+        function closeLoginActivityModal() {
+            document.getElementById('loginActivityModal').classList.remove('active');
+        }
+
+        document.getElementById('loginActivityModal').addEventListener('click', function(e) {
+            if (e.target === this) closeLoginActivityModal();
+        });
+
+        // ============================================================
+        //  TOAST
+        // ============================================================
+        function showToast(msg, color = '#00D17A') {
+            const existing = document.querySelector('.toast-msg');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.style.cssText = `
+                        background: ${color};
+                        color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+                    `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = '0.4s';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        console.log('🔐 SPARKX Security Page Loaded');
+        console.log('📋 Change Password + Login Activity');
+    </script>
+
+</body>
+</html>

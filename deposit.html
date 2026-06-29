@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SparkX - Deposit</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0B0E14;
+      color: #EDEFF3;
+      font-family: 'Inter', -apple-system, sans-serif;
+      padding: 20px;
+      padding-bottom: 80px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .glass-card {
+      background: #11151D;
+      border: 1px solid #232938;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .logo {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .logo .x { color: #00D17A; }
+    .header-icons { display: flex; gap: 16px; align-items: center; }
+    .header-icons span { font-size: 22px; cursor: pointer; color: #9AA3B5; transition: 0.3s; }
+    .header-icons span:hover { color: #EDEFF3; }
+    .badge {
+      background: #FF4D5E;
+      color: #0B0E14;
+      border-radius: 50%;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      position: relative;
+      top: -10px;
+      right: 8px;
+    }
+    .btn-primary {
+      background: #00D17A;
+      border: none;
+      color: #0B0E14;
+      padding: 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+      transition: 0.3s;
+    }
+    .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #232938;
+      color: #EDEFF3;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-secondary:hover { border-color: #00D17A; color: #00D17A; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #9AA3B5;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #232938;
+      background: #0B0E14;
+      color: #EDEFF3;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: #00D17A;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0,209,122,0.15);
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0B0E14;
+      border-top: 1px solid #232938;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 999;
+    }
+    .nav-item { text-align: center; font-size: 10px; color: #9AA3B5; cursor: pointer; }
+    .nav-item.active { color: #00D17A; }
+    .nav-item .nav-icon { font-size: 22px; display: block; }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -100%;
+      width: 280px;
+      height: 100%;
+      background: #11151D;
+      border-right: 1px solid #232938;
+      padding: 20px;
+      transition: 0.4s;
+      z-index: 2000;
+      overflow-y: auto;
+    }
+    .sidebar.open { left: 0; }
+    .sidebar .close-btn { font-size: 28px; cursor: pointer; float: right; color: #9AA3B5; }
+    .sidebar .close-btn:hover { color: #EDEFF3; }
+    .sidebar .menu-item { display: block; padding: 12px 0; border-bottom: 1px solid #232938; color: #9AA3B5; font-size: 14px; text-decoration: none; transition: 0.3s; }
+    .sidebar .menu-item:hover { color: #EDEFF3; }
+    .sidebar .menu-section { color: #555; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-top: 16px; margin-bottom: 6px; }
+    .sidebar .logout-item { color: #FF4D5E; font-weight: 600; }
+    .sidebar .logout-item:hover { color: #ff1744; }
+    .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1500; display: none; }
+    .overlay.open { display: block; }
+    .info-box {
+      background: #0B0E14;
+      border: 1px solid #232938;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 12px;
+    }
+    .info-box .label { color: #9AA3B5; font-size: 12px; }
+    .info-box .value { color: #00D17A; font-weight: 600; font-size: 14px; word-break: break-all; }
+    .qr-placeholder {
+      background: #0B0E14;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      border: 1px dashed #232938;
+      margin-top: 12px;
+    }
+    .qr-placeholder .qr-icon { font-size: 48px; }
+    .qr-placeholder .qr-text { color: #9AA3B5; font-size: 13px; margin-top: 4px; }
+    .method-group { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .method-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #232938;
+      background: transparent;
+      color: #EDEFF3;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.3s;
+      min-width: 100px;
+    }
+    .method-btn.active { border-color: #00D17A; background: #00D17A; color: #0B0E14; }
+    .method-btn:hover { border-color: #00D17A; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="top-header">
+    <div class="logo">Spark<span class="x">X</span></div>
+    <div class="header-icons">
+      <span onclick="toggleSidebar()">☰</span>
+      <span onclick="location.href='notifications.html'">🔔<span class="badge">3</span></span>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h2>💰 Deposit</h2>
+    <p style="color:#9AA3B5; font-size:13px;">Minimum deposit: <span style="color:#00D17A;">$50.00</span></p>
+  </div>
+
+  <div class="glass-card">
+    <div class="method-group">
+      <button class="method-btn active" onclick="selectMethod(this, 'bank')">🏦 Bank Transfer</button>
+      <button class="method-btn" onclick="selectMethod(this, 'crypto')">₿ Crypto Payments</button>
+    </div>
+
+    <!-- Bank Deposit -->
+    <div id="bankDeposit">
+      <div class="form-group">
+        <label>Amount (USD) *</label>
+        <input type="number" id="depositAmountBank" placeholder="0.00" />
+      </div>
+      <div class="form-group">
+        <label>Payment Reference / TxID</label>
+        <input type="text" id="depositRef" placeholder="e.g. TXN-123456" />
+      </div>
+      <div class="form-group">
+        <label>Payment Screenshot *</label>
+        <input type="file" id="depositScreenshot" accept="image/*" />
+      </div>
+      <p style="color:#FF4D5E; font-size:12px;">⚠️ Payment screenshot is required to submit your deposit request.</p>
+      <button class="btn-primary" style="margin-top:12px;" onclick="submitBankDeposit()">✅ Submit Deposit Request</button>
+    </div>
+
+    <!-- Crypto Deposit -->
+    <div id="cryptoDeposit" style="display:none;">
+      <div class="form-group">
+        <label>Choose Asset</label>
+        <select id="depositAsset">
+          <option value="USDT">USDT (TRC20)</option>
+          <option value="BTC">Bitcoin (BTC)</option>
+          <option value="ETH">Ethereum (ETH)</option>
+          <option value="BNB">Binance Coin (BNB)</option>
+          <option value="SOL">Solana (SOL)</option>
+          <option value="XRP">Ripple (XRP)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Amount (USD) *</label>
+        <input type="number" id="depositAmountCrypto" placeholder="0.00" />
+      </div>
+      <div class="form-group">
+        <label>Select Network</label>
+        <select id="depositNetwork">
+          <option value="TRC20">TRC20</option>
+          <option value="ERC20">ERC20</option>
+          <option value="BEP20">BEP20</option>
+          <option value="SOLANA">Solana</option>
+          <option value="POLYGON">Polygon</option>
+        </select>
+      </div>
+      <div class="info-box">
+        <div class="label">📋 Deposit Address</div>
+        <div class="value" id="depositAddress">TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</div>
+      </div>
+      <div class="qr-placeholder">
+        <div class="qr-icon">📷</div>
+        <div class="qr-text">QR Code will generate here</div>
+      </div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="submitCryptoDeposit()">✅ Submit Crypto Deposit</button>
+    </div>
+
+    <p style="text-align:center; color:#9AA3B5; font-size:12px; margin-top:12px;">🔒 Secured by SSL • Processing: 1-3 business days</p>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item" onclick="location.href='dashboard.html'"><span class="nav-icon">🏠</span>Home</div>
+  <div class="nav-item" onclick="location.href='markets.html'"><span class="nav-icon">📊</span>Markets</div>
+  <div class="nav-item" onclick="location.href='trade.html'"><span class="nav-icon">⚡</span>Trade</div>
+  <div class="nav-item" onclick="location.href='wallet.html'"><span class="nav-icon">💰</span>Wallet</div>
+  <div class="nav-item active" onclick="location.href='funds.html'"><span class="nav-icon">💳</span>Funds</div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<div class="sidebar" id="sidebar">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <span style="font-size:20px; font-weight:700; color:#00D17A;">📋 Menu</span>
+    <span class="close-btn" onclick="closeSidebar()">✕</span>
+  </div>
+  <div class="menu-section">Main</div>
+  <a class="menu-item" href="dashboard.html">🏠 Home</a>
+  <a class="menu-item" href="markets.html">📊 Markets</a>
+  <a class="menu-item" href="trade.html">⚡ Trade</a>
+  <a class="menu-item" href="wallet.html">💰 Wallet</a>
+  <a class="menu-item" href="funds.html">💳 Funds</a>
+  <div class="menu-section">Invest & Earn</div>
+  <a class="menu-item" href="plans.html">📊 Plans</a>
+  <a class="menu-item" href="achievements.html">🏆 Achievements</a>
+  <div class="menu-section">Account</div>
+  <a class="menu-item" href="profile.html">👤 Profile</a>
+  <a class="menu-item" href="kyc.html">🆔 KYC</a>
+  <a class="menu-item" href="security.html">🔒 Security</a>
+  <div style="border-top:1px solid #232938; margin:12px 0;"></div>
+  <a class="menu-item logout-item" onclick="logout()">🚪 Sign Out</a>
+</div>
+
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('open');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  function selectMethod(btn, type) {
+    document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (type === 'bank') {
+      document.getElementById('bankDeposit').style.display = 'block';
+      document.getElementById('cryptoDeposit').style.display = 'none';
+    } else {
+      document.getElementById('bankDeposit').style.display = 'none';
+      document.getElementById('cryptoDeposit').style.display = 'block';
+    }
+  }
+
+  function submitBankDeposit() {
+    var amount = document.getElementById('depositAmountBank').value;
+    var ref = document.getElementById('depositRef').value;
+    var screenshot = document.getElementById('depositScreenshot').files.length;
+    if (!amount || amount <= 0) { alert('⚠️ Please enter a valid amount!'); return; }
+    if (parseFloat(amount) < 50) { alert('⚠️ Minimum deposit is $50.00!'); return; }
+    if (!screenshot) { alert('⚠️ Please upload a payment screenshot!'); return; }
+    alert('✅ Bank deposit request sent!\nAmount: $' + amount + '\nReference: ' + (ref || 'N/A') + '\nProcessing: 1-3 business days.');
+  }
+
+  function submitCryptoDeposit() {
+    var amount = document.getElementById('depositAmountCrypto').value;
+    var asset = document.getElementById('depositAsset').value;
+    var network = document.getElementById('depositNetwork').value;
+    if (!amount || amount <= 0) { alert('⚠️ Please enter a valid amount!'); return; }
+    if (parseFloat(amount) < 50) { alert('⚠️ Minimum deposit is $50.00!'); return; }
+    alert('✅ Crypto deposit request sent!\nAsset: ' + asset + '\nAmount: $' + amount + '\nNetwork: ' + network + '\nProcessing: 1-3 business days.');
+  }
+
+  function logout() {
+    localStorage.removeItem('sparkx_current_user');
+    window.location.href = 'index.html';
+  }
+
+  // Check if user is logged in
+  var user = JSON.parse(localStorage.getItem('sparkx_current_user'));
+  if (!user) { window.location.href = 'index.html'; }
+</script>
+
+</body><!-- ========================================================== -->
+<!-- LIVE CHAT WIDGET - Complete Working -->
+<!-- ========================================================== -->
+
+<!-- Chat Button -->
+<button class="chat-btn" onclick="openChat()" id="chatBtn">
+    <span class="pulse"></span>
+    <i class="fas fa-comment-dots"></i>
+    <span class="badge">1</span>
+</button>
+
+<!-- Chat Window -->
+<div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+        <div class="info">
+            <div class="avatar">S</div>
+            <div class="details">
+                <div class="name">SPARKX Support</div>
+                <div class="status"><i class="fas fa-circle" style="color:#00D17A;"></i> Online</div>
+            </div>
+        </div>
+        <button class="close-btn" onclick="closeChat()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="message admin">
+            👋 Hello! Welcome to SPARKX Support.
+            <span class="time">Just now</span>
+        </div>
+        <div class="typing-indicator" id="typingIndicator">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+    <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="send-btn" onclick="sendMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<style>
+/* ===== CHAT BUTTON ===== */
+.chat-btn {
+    position: fixed; bottom: 100px; right: 24px; z-index: 999;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, #00D17A, #00b86a);
+    border: none; color: #0B0E14; font-size: 26px;
+    cursor: pointer; box-shadow: 0 4px 24px rgba(0,209,122,0.3);
+    transition: 0.3s; display: flex; align-items: center; justify-content: center;
+}
+.chat-btn:hover { transform: scale(1.1); box-shadow: 0 6px 36px rgba(0,209,122,0.5); }
+.chat-btn .pulse {
+    position: absolute; width: 100%; height: 100%; border-radius: 50%;
+    background: rgba(0,209,122,0.3); animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.6); opacity: 0; }
+}
+.chat-btn .badge {
+    position: absolute; top: -4px; right: -4px;
+    background: #FF4D5E; color: #fff; font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 40px; min-width: 20px; text-align: center;
+}
+
+/* ===== CHAT WINDOW ===== */
+.chat-window {
+    position: fixed; bottom: 170px; right: 24px;
+    width: 380px; max-width: 90vw; height: 500px; max-height: 70vh;
+    background: #11151D; border: 1px solid #232938;
+    border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    z-index: 1000; display: none; flex-direction: column; overflow: hidden;
+    animation: slideUp 0.3s ease;
+}
+.chat-window.open { display: flex; }
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== CHAT HEADER ===== */
+.chat-header {
+    background: linear-gradient(135deg, #00D17A, #00b86a);
+    padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+}
+.chat-header .info { display: flex; align-items: center; gap: 12px; }
+.chat-header .info .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: #0B0E14;
+}
+.chat-header .info .details .name { font-size: 15px; font-weight: 700; color: #0B0E14; }
+.chat-header .info .details .status { font-size: 12px; color: rgba(11,14,20,0.7); }
+.chat-header .close-btn {
+    background: transparent; border: none; color: #0B0E14;
+    font-size: 20px; cursor: pointer; opacity: 0.7; transition: 0.3s;
+}
+.chat-header .close-btn:hover { opacity: 1; }
+
+/* ===== CHAT MESSAGES ===== */
+.chat-messages {
+    flex: 1; padding: 16px 20px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    background: #0B0E14;
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-track { background: #0B0E14; }
+.chat-messages::-webkit-scrollbar-thumb { background: #E8B854; border-radius: 10px; }
+
+.message {
+    max-width: 80%; padding: 10px 14px; border-radius: 14px;
+    font-size: 14px; line-height: 1.5; animation: msgIn 0.3s ease;
+}
+@keyframes msgIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+.message.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #E8B854, #F5A623);
+    color: #0B0E14; border-bottom-right-radius: 4px;
+}
+.message.admin {
+    align-self: flex-start;
+    background: #1a1f2a; color: #EDEFF3;
+    border: 1px solid #232938; border-bottom-left-radius: 4px;
+}
+.message .time {
+    font-size: 10px; color: rgba(255,255,255,0.5);
+    margin-top: 4px; display: block;
+}
+.message.user .time { color: rgba(11,14,20,0.5); }
+
+.typing-indicator {
+    display: none; align-self: flex-start;
+    padding: 8px 16px; background: #1a1f2a;
+    border-radius: 14px; border: 1px solid #232938; gap: 4px;
+}
+.typing-indicator.active { display: flex; }
+.typing-indicator span {
+    width: 8px; height: 8px; background: #9AA3B5;
+    border-radius: 50%; animation: typingBounce 1.4s infinite;
+}
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+}
+
+/* ===== CHAT INPUT ===== */
+.chat-input {
+    padding: 12px 16px; background: #0B0E14;
+    border-top: 1px solid #232938;
+    display: flex; gap: 10px; align-items: center;
+}
+.chat-input input {
+    flex: 1; padding: 10px 16px; border-radius: 40px;
+    border: 1px solid #232938; background: #1a1f2a;
+    color: #EDEFF3; font-size: 14px; outline: none; transition: 0.3s;
+}
+.chat-input input:focus { border-color: #E8B854; }
+.chat-input input::placeholder { color: #5a6478; }
+.chat-input .send-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: none; background: linear-gradient(135deg, #E8B854, #F5A623);
+    color: #0B0E14; font-size: 18px; cursor: pointer; transition: 0.3s;
+    display: flex; align-items: center; justify-content: center;
+}
+.chat-input .send-btn:hover { transform: scale(1.05); }
+
+/* ===== TOAST ===== */
+.toast-msg {
+    position: fixed; bottom: 180px; left: 50%; transform: translateX(-50%);
+    padding: 14px 28px; border-radius: 60px; font-weight: 600; font-size: 14px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6); z-index: 9999; max-width: 90%;
+    text-align: center; animation: slideUp 0.4s ease-out; white-space: pre-line;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+    .chat-window { bottom: 140px; right: 10px; width: calc(100vw - 20px); height: 60vh; }
+    .chat-btn { width: 50px; height: 50px; font-size: 22px; bottom: 80px; right: 16px; }
+    .toast-msg { bottom: 160px; font-size: 12px; padding: 12px 20px; width: 90%; }
+}
+</style>
+
+<script>
+let isChatOpen = false;
+let messageCount = 1;
+
+// ============================================================
+//  OPEN CHAT
+// ============================================================
+function openChat() {
+    // ✅ Toast Notification Show Karega
+    showToast(
+        `💬 Live Chat Opened! 🎯\n\n` +
+        `Our customer service team is ready to assist you.\n` +
+        `Please wait for a representative to connect.\n\n` +
+        `⏳ Estimated wait time: 1-2 minutes`,
+        '#00D17A'
+    );
+
+    // Chat Window Open
+    setTimeout(() => {
+        const window = document.getElementById('chatWindow');
+        isChatOpen = true;
+        window.classList.add('open');
+        document.getElementById('chatInput').focus();
+    }, 1000);
+}
+
+// ============================================================
+//  CLOSE CHAT
+// ============================================================
+function closeChat() {
+    document.getElementById('chatWindow').classList.remove('open');
+    isChatOpen = false;
+}
+
+// ============================================================
+//  SEND MESSAGE
+// ============================================================
+function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    addMessage(message, 'user');
+    input.value = '';
+
+    const typing = document.getElementById('typingIndicator');
+    typing.classList.add('active');
+
+    setTimeout(() => {
+        typing.classList.remove('active');
+        const replies = [
+            'Thank you for your message! Our team will get back to you shortly.',
+            'I understand your concern. Let me check that for you.',
+            'That\'s a great question! Let me help you with that.',
+            'Thank you for reaching out. How can I assist you further?',
+            'We are here to help! What else can I do for you?'
+        ];
+        const reply = replies[Math.floor(Math.random() * replies.length)];
+        addMessage(reply, 'admin');
+    }, 1500 + Math.random() * 1500);
+}
+
+// ============================================================
+//  ADD MESSAGE
+// ============================================================
+function addMessage(text, type) {
+    const container = document.getElementById('chatMessages');
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const typing = document.getElementById('typingIndicator');
+    if (typing) typing.classList.remove('active');
+
+    const div = document.createElement('div');
+    div.className = `message ${type}`;
+    div.innerHTML = `${text} <span class="time">${time}</span>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    messageCount++;
+    updateBadge();
+}
+
+// ============================================================
+//  UPDATE BADGE
+// ============================================================
+function updateBadge() {
+    const badge = document.querySelector('.chat-btn .badge');
+    if (!badge) return;
+    const unread = messageCount - 1;
+    if (unread > 0) {
+        badge.textContent = unread;
+        badge.style.display = 'block';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+// ============================================================
+//  SHOW TOAST
+// ============================================================
+function showToast(msg, color = '#00D17A') {
+    const existing = document.querySelector('.toast-msg');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-msg';
+    toast.style.cssText = `
+        background: ${color};
+        color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+        border: 1px solid rgba(255,255,255,0.05);
+    `;
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = '0.4s';
+        setTimeout(() => toast.remove(), 400);
+    }, 4000);
+}
+
+// ============================================================
+//  AUTO GREETING
+// ============================================================
+function autoGreeting() {
+    const hours = new Date().getHours();
+    let greeting = 'Hello!';
+    if (hours < 12) greeting = 'Good Morning! 🌅';
+    else if (hours < 17) greeting = 'Good Afternoon! ☀️';
+    else greeting = 'Good Evening! 🌙';
+
+    setTimeout(() => {
+        addMessage(`👋 ${greeting} Welcome to SPARKX Support. How can we help you today?`, 'admin');
+    }, 1000);
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+autoGreeting();
+
+console.log('💬 SPARKX Live Chat Loaded');
+console.log('✅ Click chat button → Toast notification → Chat opens');
+</script>
+</html>

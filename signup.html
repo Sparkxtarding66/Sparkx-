@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPARKX - Real Email OTP</title>
+    
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
+    </script>
+    
+    <style>
+        /* ===== ALL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #0b0e1a;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: #1e2640;
+            padding: 14px 24px;
+            border-radius: 14px;
+            border-left: 4px solid #5a7cff;
+            color: #fff;
+            font-size: 14px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            animation: slideInRight 0.4s ease;
+            min-width: 280px;
+            max-width: 400px;
+        }
+
+        .toast.success { border-left-color: #4cdf8b; }
+        .toast.error { border-left-color: #ff6b6b; }
+        .toast.info { border-left-color: #5a7cff; }
+
+        @keyframes slideInRight {
+            0% { opacity: 0; transform: translateX(100px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .toast.hide {
+            animation: slideOutRight 0.3s ease forwards;
+        }
+
+        @keyframes slideOutRight {
+            0% { opacity: 1; transform: translateX(0); }
+            100% { opacity: 0; transform: translateX(100px); }
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: #141a2b;
+            padding: 36px 32px;
+            border-radius: 28px;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7);
+            width: 100%;
+            max-width: 440px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .auth-card.active { display: block; }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: 800;
+            color: #5a7cff;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .logo span { color: #fff; }
+
+        .subtitle {
+            text-align: center;
+            color: #8892b0;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ccd6f6;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        label .optional { color: #8892b0; font-weight: 400; font-size: 12px; }
+        label .required { color: #ff6b6b; }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: #0f1424;
+            border-radius: 14px;
+            border: 1px solid #2d3548;
+            transition: 0.25s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #5a7cff;
+            box-shadow: 0 0 0 3px rgba(90, 124, 255, 0.15);
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px;
+            border: none !important;
+            background: transparent !important;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            border-radius: 14px;
+            box-shadow: none !important;
+        }
+
+        .input-wrapper .toggle-password {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: #8892b0;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            transition: 0.2s;
+        }
+
+        .input-wrapper .toggle-password:hover { color: #ccd6f6; }
+        .input-wrapper.input-error { border-color: #ff6b6b !important; }
+        .input-wrapper.input-success { border-color: #4cdf8b !important; }
+
+        .error-text {
+            color: #ff6b6b;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+        .error-text.show { display: block; }
+
+        .success-text {
+            color: #4cdf8b;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+        .success-text.show { display: block; }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #5a7cff, #3b5de7);
+            color: #fff;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .btn:hover { transform: scale(1.02); opacity: 0.92; }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .btn-success { background: linear-gradient(135deg, #4cdf8b, #2ecc71); }
+
+        .switch-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #8892b0;
+        }
+        .switch-text a {
+            color: #5a7cff;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .switch-text a:hover { text-decoration: underline; }
+
+        .phone-wrapper {
+            display: flex;
+            align-items: center;
+            background: #0f1424;
+            border-radius: 14px;
+            border: 1px solid #2d3548;
+            transition: 0.25s;
+            overflow: visible;
+            position: relative;
+        }
+
+        .phone-wrapper:focus-within {
+            border-color: #5a7cff;
+            box-shadow: 0 0 0 3px rgba(90, 124, 255, 0.15);
+        }
+
+        .phone-wrapper .country-selector {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 10px 12px 14px;
+            cursor: pointer;
+            background: #0f1424;
+            border-right: 1px solid #2d3548;
+            min-width: 100px;
+            user-select: none;
+            border-radius: 14px 0 0 14px;
+            transition: 0.2s;
+        }
+        .phone-wrapper .country-selector:hover { background: #1a2240; }
+        .phone-wrapper .country-selector .flag { font-size: 22px; }
+        .phone-wrapper .country-selector .code { font-size: 14px; font-weight: 600; color: #ccd6f6; }
+        .phone-wrapper .country-selector .arrow { font-size: 10px; color: #8892b0; transition: 0.2s; }
+        .phone-wrapper .country-selector .arrow.open { transform: rotate(180deg); }
+
+        .phone-wrapper input {
+            border: none !important;
+            border-radius: 0 14px 14px 0 !important;
+            background: transparent !important;
+            padding: 14px 16px;
+            flex: 1;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            box-shadow: none !important;
+        }
+
+        .phone-wrapper.input-error { border-color: #ff6b6b !important; }
+
+        .country-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            max-height: 280px;
+            background: #1a2240;
+            border-radius: 16px;
+            border: 1px solid #2d3548;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+            overflow: hidden;
+            display: none;
+            z-index: 1000;
+        }
+        .country-dropdown.open { display: block; }
+
+        .country-dropdown .search-box {
+            padding: 10px 14px;
+            border-bottom: 1px solid #2d3548;
+            position: sticky;
+            top: 0;
+            background: #1a2240;
+        }
+        .country-dropdown .search-box input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #2d3548;
+            background: #0f1424;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+        .country-dropdown .search-box input:focus { border-color: #5a7cff; }
+
+        .country-dropdown .country-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+        .country-dropdown .country-list::-webkit-scrollbar { width: 4px; }
+        .country-dropdown .country-list::-webkit-scrollbar-thumb { background: #5a7cff; border-radius: 10px; }
+
+        .country-dropdown .country-list .country-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .country-dropdown .country-list .country-item:hover { background: #2d3548; }
+        .country-dropdown .country-list .country-item .flag { font-size: 20px; }
+        .country-dropdown .country-list .country-item .name { flex: 1; font-size: 14px; color: #ccd6f6; }
+        .country-dropdown .country-list .country-item .code { font-size: 13px; color: #8892b0; font-weight: 600; }
+
+        .hint { font-size: 12px; color: #8892b0; margin-top: 4px; }
+
+        .otp-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .otp-container input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            padding: 0;
+            border-radius: 14px;
+            background: #0f1424;
+            border: 2px solid #2d3548;
+            color: #fff;
+            outline: none;
+            transition: 0.25s;
+        }
+        .otp-container input:focus {
+            border-color: #5a7cff;
+            box-shadow: 0 0 0 3px rgba(90, 124, 255, 0.15);
+        }
+        .otp-container input.input-error { border-color: #ff6b6b; }
+        .otp-container input.input-success { border-color: #4cdf8b; }
+
+        .otp-info {
+            background: #1e2640;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin: 10px 0;
+            font-size: 13px;
+            color: #8892b0;
+            text-align: center;
+        }
+        .otp-info strong { color: #ccd6f6; }
+
+        .resend-timer {
+            color: #8892b0;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 12px;
+        }
+        .resend-timer a {
+            color: #5a7cff;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .resend-timer a.disabled {
+            color: #8892b0;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        .dashboard-container {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .dashboard-container.active { display: block; }
+
+        .dashboard-wrapper { max-width: 1200px; margin: 0 auto; }
+
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: #141a2b;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .dash-header .brand { font-size: 24px; font-weight: 800; color: #5a7cff; }
+        .dash-header .brand span { color: #fff; }
+        .dash-header .header-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .dash-header .verified-badge {
+            background: #4cdf8b22;
+            color: #4cdf8b;
+            border: 1px solid #4cdf8b44;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .dash-header .admin-badge {
+            background: #2d3548;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #ccd6f6;
+        }
+        .dash-header .logout-btn-header {
+            background: transparent;
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 13px;
+        }
+        .dash-header .logout-btn-header:hover { background: #ff6b6b22; }
+
+        .welcome-section {
+            background: #141a2b;
+            padding: 28px 24px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+        }
+        .welcome-section h1 { font-size: 28px; }
+        .welcome-section h1 span { color: #5a7cff; }
+        .welcome-section p { color: #8892b0; margin-top: 4px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #141a2b;
+            padding: 20px 24px;
+            border-radius: 20px;
+        }
+        .stat-card .label { font-size: 13px; color: #8892b0; }
+        .stat-card .value { font-size: 28px; font-weight: 700; margin-top: 4px; }
+        .stat-card .value.green { color: #4cdf8b; }
+        .stat-card .value.blue { color: #5a7cff; }
+        .stat-card .value.gold { color: #f1c40f; }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: #141a2b;
+            padding: 24px;
+            border-radius: 20px;
+        }
+        .card .card-title { font-size: 16px; font-weight: 600; color: #ccd6f6; margin-bottom: 16px; }
+
+        .balance-card {
+            background: linear-gradient(135deg, #1a2240, #141a2b);
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid #2d3548;
+        }
+        .balance-card .balance-label { font-size: 14px; color: #8892b0; }
+        .balance-card .balance-amount { font-size: 42px; font-weight: 700; margin: 4px 0; }
+        .balance-card .balance-change { color: #4cdf8b; font-weight: 600; }
+        .balance-card .balance-time { color: #8892b0; font-size: 13px; margin-top: 6px; }
+
+        .referral-box {
+            background: #1e2640;
+            padding: 16px 20px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .referral-box .code { font-size: 20px; font-weight: 700; color: #5a7cff; letter-spacing: 1px; }
+        .referral-box .copy-btn {
+            background: #2d3548;
+            border: none;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .referral-box .copy-btn:hover { background: #3d4558; }
+
+        .contact-info {
+            background: #1e2640;
+            padding: 16px 20px;
+            border-radius: 16px;
+        }
+        .contact-info .label { font-size: 12px; color: #8892b0; }
+        .contact-info .value { font-size: 15px; font-weight: 600; color: #ccd6f6; margin-top: 2px; }
+        .contact-info .status { font-size: 12px; color: #4cdf8b; margin-top: 4px; }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .quick-actions .action-btn {
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid #2d3548;
+            background: transparent;
+            color: #ccd6f6;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.25s;
+            text-align: center;
+        }
+        .quick-actions .action-btn:hover { background: #2d3548; }
+        .quick-actions .action-btn .icon { font-size: 24px; display: block; margin-bottom: 4px; }
+
+        .activity-list { list-style: none; }
+        .activity-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #1e2640;
+        }
+        .activity-list li:last-child { border-bottom: none; }
+        .activity-list .activity-text { color: #ccd6f6; }
+        .activity-list .activity-text .highlight { color: #5a7cff; font-weight: 600; }
+        .activity-list .activity-time { color: #8892b0; font-size: 12px; }
+
+        @media (max-width: 600px) {
+            .auth-card { padding: 24px 20px; }
+            .dash-header { flex-direction: column; align-items: stretch; text-align: center; }
+            .dash-header .header-right { justify-content: center; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .quick-actions { grid-template-columns: 1fr 1fr; }
+            .otp-container input { width: 40px; height: 50px; font-size: 20px; }
+        }
+        @media (max-width: 400px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================ -->
+<!-- ===== AUTH CONTAINER ===== -->
+<!-- ============================================================ -->
+<div class="auth-container" id="authContainer">
+
+    <!-- ===== SIGNUP CARD ===== -->
+    <div class="auth-card active" id="signupCard">
+        <div class="logo">✦ <span>SPARKX</span></div>
+        <p class="subtitle">Create your trading account</p>
+
+        <div class="form-group">
+            <label>Full Name <span class="required">*</span></label>
+            <div class="input-wrapper" id="nameWrapper">
+                <input type="text" id="fullName" placeholder="John Doe" />
+            </div>
+            <div class="error-text" id="nameError">Please enter your full name</div>
+        </div>
+
+        <div class="form-group">
+            <label>Email Address <span class="required">*</span></label>
+            <div class="input-wrapper" id="emailWrapper">
+                <input type="email" id="emailInput" placeholder="john@example.com" />
+            </div>
+            <div class="error-text" id="emailError">Please enter a valid email</div>
+            <div class="hint">📧 OTP will be sent to this email</div>
+        </div>
+
+        <div class="form-group">
+            <label>Phone Number <span class="optional">(optional)</span></label>
+            <div class="phone-wrapper" id="phoneWrapper">
+                <div class="country-selector" id="countrySelector">
+                    <span class="flag" id="selectedFlag">🇺🇸</span>
+                    <span class="code" id="selectedCode">+1</span>
+                    <span class="arrow" id="arrowIcon">▾</span>
+                </div>
+                <input type="tel" id="phoneInput" placeholder="555 123 4567" />
+                <div class="country-dropdown" id="countryDropdown">
+                    <div class="search-box">
+                        <input type="text" id="countrySearch" placeholder="🔍 Search country..." />
+                    </div>
+                    <div class="country-list" id="countryList"></div>
+                </div>
+            </div>
+            <div class="hint">Select your country and enter phone number (optional)</div>
+            <div class="error-text" id="phoneError">Please enter a valid phone number</div>
+        </div>
+
+        <div class="form-group">
+            <label>Password <span class="required">*</span></label>
+            <div class="input-wrapper" id="passWrapper">
+                <input type="password" id="password" placeholder="Min 6 characters" />
+                <button class="toggle-password" id="toggleSignupPass" type="button">👁️</button>
+            </div>
+            <div class="error-text" id="passError">Password must be at least 6 characters</div>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password <span class="required">*</span></label>
+            <div class="input-wrapper" id="confirmWrapper">
+                <input type="password" id="confirmPassword" placeholder="Re-enter password" />
+                <button class="toggle-password" id="toggleConfirmPass" type="button">👁️</button>
+            </div>
+            <div class="error-text" id="confirmError">Passwords do not match</div>
+        </div>
+
+        <div class="form-group">
+            <label>Referral Code <span class="optional">(optional)</span></label>
+            <div class="input-wrapper" id="refWrapper">
+                <input type="text" id="referralCode" placeholder="Enter referral code" />
+            </div>
+            <div class="error-text" id="referralError">Invalid referral code</div>
+        </div>
+
+        <button class="btn" id="signupBtn">🚀 Create Account</button>
+
+        <div class="switch-text">
+            Already have an account? <a id="gotoLogin">Login</a>
+        </div>
+    </div>
+
+    <!-- ===== OTP CARD ===== -->
+    <div class="auth-card" id="otpCard">
+        <div class="logo">✦ <span>SPARKX</span></div>
+        <p class="subtitle">Verify your account</p>
+
+        <div class="otp-info">
+            📧 We've sent a verification code to<br />
+            <strong id="otpContactDisplay">john@example.com</strong>
+        </div>
+
+        <div class="form-group">
+            <label>Enter 6-digit OTP</label>
+            <div class="otp-container" id="otpContainer">
+                <input type="text" maxlength="1" class="otp-input" data-index="0" />
+                <input type="text" maxlength="1" class="otp-input" data-index="1" />
+                <input type="text" maxlength="1" class="otp-input" data-index="2" />
+                <input type="text" maxlength="1" class="otp-input" data-index="3" />
+                <input type="text" maxlength="1" class="otp-input" data-index="4" />
+                <input type="text" maxlength="1" class="otp-input" data-index="5" />
+            </div>
+            <div class="error-text" id="otpError">Invalid OTP. Please try again.</div>
+            <div class="success-text" id="otpSuccess">✅ OTP verified successfully!</div>
+        </div>
+
+        <button class="btn btn-success" id="verifyOtpBtn">✅ Verify OTP</button>
+
+        <div class="resend-timer" id="resendSection">
+            Didn't receive code? <a id="resendOtpBtn">Resend OTP</a>
+            <span id="timerDisplay"></span>
+        </div>
+
+        <div class="switch-text">
+            <a id="gotoLoginFromOtp">← Back to Login</a>
+        </div>
+    </div>
+
+    <!-- ===== LOGIN CARD ===== -->
+    <div class="auth-card" id="loginCard">
+        <div class="logo">✦ <span>SPARKX</span></div>
+        <p class="subtitle">Welcome back</p>
+
+        <div class="form-group">
+            <label>Email</label>
+            <div class="input-wrapper" id="loginContactWrapper">
+                <input type="email" id="loginContact" placeholder="Enter your email" />
+            </div>
+            <div class="error-text" id="loginContactError">Please enter your email</div>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrapper" id="loginPassWrapper">
+                <input type="password" id="loginPassword" placeholder="Enter your password" />
+                <button class="toggle-password" id="toggleLoginPass" type="button">👁️</button>
+            </div>
+            <div class="error-text" id="loginPassError">Invalid credentials</div>
+        </div>
+
+        <button class="btn" id="loginBtn">🔑 Login</button>
+
+        <div class="switch-text">
+            Don't have an account? <a id="gotoSignup">Sign Up</a>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ===== DASHBOARD ===== -->
+<!-- ============================================================ -->
+<div class="dashboard-container" id="dashboardContainer">
+    <div class="dashboard-wrapper">
+
+        <div class="dash-header">
+            <div class="brand">✦ <span>SPARKX</span></div>
+            <div class="header-right">
+                <span class="verified-badge" id="dashVerifiedBadge">✅ Verified</span>
+                <span class="admin-badge">👑 Admin</span>
+                <button class="logout-btn-header" id="logoutBtnHeader">🚪 Logout</button>
+            </div>
+        </div>
+
+        <div class="welcome-section">
+            <h1>Welcome back, <span id="dashUserName">John</span>!</h1>
+            <p>Ready to trade and invest with SPARKX?</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">💰 Total Balance</div>
+                <div class="value blue" id="dashBalance">$12,847</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">📈 Profit</div>
+                <div class="value green" id="dashProfit">+78%</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">👥 Referrals</div>
+                <div class="value gold" id="dashReferrals">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">💵 Earnings</div>
+                <div class="value green" id="dashEarnings">$0</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div>
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="balance-card">
+                        <div class="balance-label">💰 Total Balance</div>
+                        <div class="balance-amount" id="dashBalanceBig">$12,847</div>
+                        <div class="balance-change">▲ 78% this month</div>
+                        <div class="balance-time">⏱ Last updated: <span id="dashTime">11:20:36</span></div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-title">🔗 Your Referral Code</div>
+                    <div class="referral-box">
+                        <div>
+                            <div style="font-size:12px;color:#8892b0;">Share this code</div>
+                            <div class="code" id="dashReferralCode">ABC123</div>
+                        </div>
+                        <button class="copy-btn" id="copyReferralBtn">📋 Copy</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📞 Contact Information</div>
+                    <div class="contact-info">
+                        <div class="label">Email</div>
+                        <div class="value" id="dashContact">john@example.com</div>
+                        <div class="status" id="dashStatus">✅ Verified</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-title">⚡ Quick Actions</div>
+                    <div class="quick-actions">
+                        <button class="action-btn" onclick="showToast('💰 Deposit feature coming soon!', 'info')">
+                            <span class="icon">💳</span> Deposit
+                        </button>
+                        <button class="action-btn" onclick="showToast('💸 Withdraw feature coming soon!', 'info')">
+                            <span class="icon">🏦</span> Withdraw
+                        </button>
+                        <button class="action-btn" onclick="showToast('📊 Trading feature coming soon!', 'info')">
+                            <span class="icon">📈</span> Trade
+                        </button>
+                        <button class="action-btn" onclick="showToast('📋 History feature coming soon!', 'info')">
+                            <span class="icon">📜</span> History
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">🕐 Recent Activity</div>
+                    <ul class="activity-list" id="activityList">
+                        <li>
+                            <div class="activity-text">🎉 <span class="highlight">Account created</span></div>
+                            <div class="activity-time">Just now</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align:center;padding:20px 0;color:#8892b0;font-size:13px;">
+            © 2026 SPARKX. All rights reserved.
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 1. EMAILJS CONFIGURATION
+    // ============================================================
+    // ⚠️ REPLACE WITH YOUR ACTUAL CREDENTIALS FROM:
+    // https://dashboard.emailjs.com/
+    
+    const EMAILJS_CONFIG = {
+        PUBLIC_KEY: 'YOUR_PUBLIC_KEY',
+        SERVICE_ID: 'YOUR_SERVICE_ID',
+        TEMPLATE_ID: 'YOUR_TEMPLATE_ID'
+    };
+
+    // Initialize EmailJS if configured
+    let emailjsConfigured = false;
+    try {
+        if (EMAILJS_CONFIG.PUBLIC_KEY && EMAILJS_CONFIG.PUBLIC_KEY !== 'YOUR_PUBLIC_KEY') {
+            emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
+            emailjsConfigured = true;
+            console.log('✅ EmailJS initialized');
+        } else {
+            console.warn('⚠️ EmailJS not configured. Running in DEMO mode.');
+        }
+    } catch(e) {
+        console.warn('⚠️ EmailJS init failed. Running in DEMO mode.');
+    }
+
+    // ============================================================
+    // 2. COUNTRY DATA
+    // ============================================================
+    const countries = [
+        { name: "United States", code: "+1", flag: "🇺🇸" },
+        { name: "United Kingdom", code: "+44", flag: "🇬🇧" },
+        { name: "Pakistan", code: "+92", flag: "🇵🇰" },
+        { name: "India", code: "+91", flag: "🇮🇳" },
+        { name: "Canada", code: "+1", flag: "🇨🇦" },
+        { name: "Australia", code: "+61", flag: "🇦🇺" },
+        { name: "Germany", code: "+49", flag: "🇩🇪" },
+        { name: "France", code: "+33", flag: "🇫🇷" },
+        { name: "Italy", code: "+39", flag: "🇮🇹" },
+        { name: "Spain", code: "+34", flag: "🇪🇸" },
+        { name: "Portugal", code: "+351", flag: "🇵🇹" },
+        { name: "Netherlands", code: "+31", flag: "🇳🇱" },
+        { name: "Belgium", code: "+32", flag: "🇧🇪" },
+        { name: "Switzerland", code: "+41", flag: "🇨🇭" },
+        { name: "Sweden", code: "+46", flag: "🇸🇪" },
+        { name: "Norway", code: "+47", flag: "🇳🇴" },
+        { name: "Denmark", code: "+45", flag: "🇩🇰" },
+        { name: "Finland", code: "+358", flag: "🇫🇮" },
+        { name: "Ireland", code: "+353", flag: "🇮🇪" },
+        { name: "Austria", code: "+43", flag: "🇦🇹" },
+        { name: "Greece", code: "+30", flag: "🇬🇷" },
+        { name: "Turkey", code: "+90", flag: "🇹🇷" },
+        { name: "Russia", code: "+7", flag: "🇷🇺" },
+        { name: "China", code: "+86", flag: "🇨🇳" },
+        { name: "Japan", code: "+81", flag: "🇯🇵" },
+        { name: "South Korea", code: "+82", flag: "🇰🇷" },
+        { name: "Singapore", code: "+65", flag: "🇸🇬" },
+        { name: "Malaysia", code: "+60", flag: "🇲🇾" },
+        { name: "Indonesia", code: "+62", flag: "🇮🇩" },
+        { name: "Philippines", code: "+63", flag: "🇵🇭" },
+        { name: "Vietnam", code: "+84", flag: "🇻🇳" },
+        { name: "Thailand", code: "+66", flag: "🇹🇭" },
+        { name: "Hong Kong", code: "+852", flag: "🇭🇰" },
+        { name: "Taiwan", code: "+886", flag: "🇹🇼" },
+        { name: "Israel", code: "+972", flag: "🇮🇱" },
+        { name: "Saudi Arabia", code: "+966", flag: "🇸🇦" },
+        { name: "UAE", code: "+971", flag: "🇦🇪" },
+        { name: "Egypt", code: "+20", flag: "🇪🇬" },
+        { name: "South Africa", code: "+27", flag: "🇿🇦" },
+        { name: "Nigeria", code: "+234", flag: "🇳🇬" },
+        { name: "Kenya", code: "+254", flag: "🇰🇪" },
+        { name: "Brazil", code: "+55", flag: "🇧🇷" },
+        { name: "Mexico", code: "+52", flag: "🇲🇽" },
+        { name: "Argentina", code: "+54", flag: "🇦🇷" },
+        { name: "Chile", code: "+56", flag: "🇨🇱" },
+        { name: "Colombia", code: "+57", flag: "🇨🇴" },
+        { name: "Peru", code: "+51", flag: "🇵🇪" },
+        { name: "New Zealand", code: "+64", flag: "🇳🇿" },
+        { name: "Poland", code: "+48", flag: "🇵🇱" },
+        { name: "Czech Republic", code: "+420", flag: "🇨🇿" },
+        { name: "Hungary", code: "+36", flag: "🇭🇺" },
+        { name: "Ukraine", code: "+380", flag: "🇺🇦" },
+        { name: "Romania", code: "+40", flag: "🇷🇴" },
+        { name: "Bulgaria", code: "+359", flag: "🇧🇬" },
+        { name: "Croatia", code: "+385", flag: "🇭🇷" },
+        { name: "Serbia", code: "+381", flag: "🇷🇸" },
+        { name: "Morocco", code: "+212", flag: "🇲🇦" },
+        { name: "Jordan", code: "+962", flag: "🇯🇴" },
+        { name: "Lebanon", code: "+961", flag: "🇱🇧" },
+        { name: "Kuwait", code: "+965", flag: "🇰🇼" },
+        { name: "Qatar", code: "+974", flag: "🇶🇦" },
+        { name: "Oman", code: "+968", flag: "🇴🇲" },
+        { name: "Bahrain", code: "+973", flag: "🇧🇭" },
+        { name: "Sri Lanka", code: "+94", flag: "🇱🇰" },
+        { name: "Bangladesh", code: "+880", flag: "🇧🇩" },
+        { name: "Nepal", code: "+977", flag: "🇳🇵" },
+        { name: "Afghanistan", code: "+93", flag: "🇦🇫" },
+        { name: "Uzbekistan", code: "+998", flag: "🇺🇿" },
+        { name: "Kazakhstan", code: "+7", flag: "🇰🇿" },
+        { name: "Belarus", code: "+375", flag: "🇧🇾" }
+    ];
+    countries.sort((a, b) => a.name.localeCompare(b.name));
+
+    // ============================================================
+    // 3. DOM REFS
+    // ============================================================
+    const authContainer = document.getElementById('authContainer');
+    const dashboardContainer = document.getElementById('dashboardContainer');
+
+    const signupCard = document.getElementById('signupCard');
+    const loginCard = document.getElementById('loginCard');
+    const otpCard = document.getElementById('otpCard');
+
+    // Signup
+    const fullName = document.getElementById('fullName');
+    const emailInput = document.getElementById('emailInput');
+    const phoneInput = document.getElementById('phoneInput');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const referralCode = document.getElementById('referralCode');
+
+    const nameWrapper = document.getElementById('nameWrapper');
+    const emailWrapper = document.getElementById('emailWrapper');
+    const passWrapper = document.getElementById('passWrapper');
+    const confirmWrapper = document.getElementById('confirmWrapper');
+    const refWrapper = document.getElementById('refWrapper');
+
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    const phoneError = document.getElementById('phoneError');
+    const passError = document.getElementById('passError');
+    const confirmError = document.getElementById('confirmError');
+    const referralError = document.getElementById('referralError');
+
+    const countrySelector = document.getElementById('countrySelector');
+    const countryDropdown = document.getElementById('countryDropdown');
+    const countryList = document.getElementById('countryList');
+    const countrySearch = document.getElementById('countrySearch');
+    const selectedFlag = document.getElementById('selectedFlag');
+    const selectedCode = document.getElementById('selectedCode');
+    const arrowIcon = document.getElementById('arrowIcon');
+    const phoneWrapper = document.getElementById('phoneWrapper');
+
+    const toggleSignupPass = document.getElementById('toggleSignupPass');
+    const toggleConfirmPass = document.getElementById('toggleConfirmPass');
+
+    const signupBtn = document.getElementById('signupBtn');
+
+    // OTP
+    const otpContactDisplay = document.getElementById('otpContactDisplay');
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const otpError = document.getElementById('otpError');
+    const otpSuccess = document.getElementById('otpSuccess');
+    const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+    const resendOtpBtn = document.getElementById('resendOtpBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
+
+    // Login
+    const loginContact = document.getElementById('loginContact');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginContactWrapper = document.getElementById('loginContactWrapper');
+    const loginPassWrapper = document.getElementById('loginPassWrapper');
+    const loginContactError = document.getElementById('loginContactError');
+    const loginPassError = document.getElementById('loginPassError');
+    const toggleLoginPass = document.getElementById('toggleLoginPass');
+    const loginBtn = document.getElementById('loginBtn');
+
+    // Dashboard
+    const dashUserName = document.getElementById('dashUserName');
+    const dashContact = document.getElementById('dashContact');
+    const dashStatus = document.getElementById('dashStatus');
+    const dashVerifiedBadge = document.getElementById('dashVerifiedBadge');
+    const dashBalance = document.getElementById('dashBalance');
+    const dashBalanceBig = document.getElementById('dashBalanceBig');
+    const dashProfit = document.getElementById('dashProfit');
+    const dashReferrals = document.getElementById('dashReferrals');
+    const dashEarnings = document.getElementById('dashEarnings');
+    const dashReferralCode = document.getElementById('dashReferralCode');
+    const dashTime = document.getElementById('dashTime');
+    const activityList = document.getElementById('activityList');
+
+    const copyBtn = document.getElementById('copyReferralBtn');
+    const logoutBtnHeader = document.getElementById('logoutBtnHeader');
+
+    // ============================================================
+    // 4. STATE
+    // ============================================================
+    let selectedCountry = countries.find(c => c.code === '+1') || countries[0];
+    let isDropdownOpen = false;
+    let pendingUser = null;
+    let generatedOTP = '';
+    let timerInterval = null;
+    let resendCooldown = 0;
+    let otpAutoVerifyTimer = null;
+    let isSendingOTP = false;
+
+    // ============================================================
+    // 5. TOAST SYSTEM
+    // ============================================================
+    function showToast(message, type = 'info', duration = 4000) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.classList.add('hide');
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
+    }
+
+    // ============================================================
+    // 6. COUNTRY DROPDOWN
+    // ============================================================
+    function renderCountries(filter = '') {
+        const filtered = countries.filter(c =>
+            c.name.toLowerCase().includes(filter.toLowerCase()) ||
+            c.code.includes(filter)
+        );
+        if (filtered.length === 0) {
+            countryList.innerHTML = `<div class="no-results">No countries found</div>`;
+            return;
+        }
+        countryList.innerHTML = filtered.map(c => `
+            <div class="country-item" data-code="${c.code}">
+                <span class="flag">${c.flag}</span>
+                <span class="name">${c.name}</span>
+                <span class="code">${c.code}</span>
+            </div>
+        `).join('');
+        document.querySelectorAll('.country-item').forEach(el => {
+            el.addEventListener('click', () => {
+                const code = el.dataset.code;
+                const country = countries.find(c => c.code === code);
+                if (country) selectCountry(country);
+                closeDropdown();
+            });
+        });
+    }
+
+    function selectCountry(country) {
+        selectedCountry = country;
+        selectedFlag.textContent = country.flag;
+        selectedCode.textContent = country.code;
+        phoneInput.placeholder = `e.g., ${country.code} 555 123 4567`;
+        closeDropdown();
+    }
+
+    function toggleDropdown() {
+        if (isDropdownOpen) closeDropdown();
+        else openDropdown();
+    }
+
+    function openDropdown() {
+        isDropdownOpen = true;
+        countryDropdown.classList.add('open');
+        arrowIcon.classList.add('open');
+        renderCountries('');
+        countrySearch.value = '';
+        setTimeout(() => countrySearch.focus(), 100);
+    }
+
+    function closeDropdown() {
+        isDropdownOpen = false;
+        countryDropdown.classList.remove('open');
+        arrowIcon.classList.remove('open');
+    }
+
+    countrySelector.addEventListener('click', (e) => { e.stopPropagation(); toggleDropdown(); });
+    countrySearch.addEventListener('input', (e) => renderCountries(e.target.value));
+    document.addEventListener('click', () => { if (isDropdownOpen) closeDropdown(); });
+
+    // ============================================================
+    // 7. PASSWORD TOGGLE
+    // ============================================================
+    function togglePassword(input, btn) {
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = '🙈';
+        } else {
+            input.type = 'password';
+            btn.textContent = '👁️';
+        }
+    }
+
+    toggleSignupPass.addEventListener('click', () => togglePassword(password, toggleSignupPass));
+    toggleConfirmPass.addEventListener('click', () => togglePassword(confirmPassword, toggleConfirmPass));
+    toggleLoginPass.addEventListener('click', () => togglePassword(loginPassword, toggleLoginPass));
+
+    // ============================================================
+    // 8. HELPERS
+    // ============================================================
+    function showAuthCard(cardId) {
+        [signupCard, loginCard, otpCard].forEach(c => c.classList.remove('active'));
+        document.getElementById(cardId).classList.add('active');
+    }
+
+    function showDashboard() {
+        authContainer.style.display = 'none';
+        dashboardContainer.classList.add('active');
+    }
+
+    function showAuth() {
+        authContainer.style.display = 'flex';
+        dashboardContainer.classList.remove('active');
+    }
+
+    function generateReferralCode(name) {
+        const prefix = name ? name.substring(0, 3).toUpperCase() : 'SPX';
+        const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+        return prefix + random;
+    }
+
+    function generateOTP() {
+        return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    function getUsers() {
+        return JSON.parse(localStorage.getItem('sparkx_users')) || [];
+    }
+
+    function saveUsers(users) {
+        localStorage.setItem('sparkx_users', JSON.stringify(users));
+    }
+
+    function getLoggedInUser() {
+        const id = localStorage.getItem('sparkx_logged_in');
+        if (!id) return null;
+        const users = getUsers();
+        return users.find(u => u.id === id) || null;
+    }
+
+    function setLoggedInUser(userId) {
+        localStorage.setItem('sparkx_logged_in', userId);
+    }
+
+    function clearLoggedInUser() {
+        localStorage.removeItem('sparkx_logged_in');
+    }
+
+    function findUserByContact(contact) {
+        const users = getUsers();
+        return users.find(u => u.contact.toLowerCase() === contact.toLowerCase());
+    }
+
+    function findUserByReferralCode(code) {
+        const users = getUsers();
+        return users.find(u => u.referralCode === code.toUpperCase());
+    }
+
+    function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function isValidPhone(phone) {
+        const cleaned = phone.replace(/[\s\-\(\)\+]/g, '');
+        return cleaned.length >= 6 && /^\d+$/.test(cleaned);
+    }
+
+    function updateClock() {
+        const now = new Date();
+        const time = now.toTimeString().substring(0, 8);
+        if (dashTime) dashTime.textContent = time;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ============================================================
+    // 9. EMAIL OTP FUNCTIONS
+    // ============================================================
+    function startResendTimer(seconds = 30) {
+        resendCooldown = seconds;
+        resendOtpBtn.classList.add('disabled');
+        resendOtpBtn.style.pointerEvents = 'none';
+        timerDisplay.textContent = `(${seconds}s)`;
+
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            resendCooldown--;
+            if (resendCooldown <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                resendOtpBtn.classList.remove('disabled');
+                resendOtpBtn.style.pointerEvents = 'auto';
+                timerDisplay.textContent = '';
+            } else {
+                timerDisplay.textContent = `(${resendCooldown}s)`;
+            }
+        }, 1000);
+    }
+
+    async function sendOTPEmail(email, otp, name) {
+        if (isSendingOTP) return false;
+        isSendingOTP = true;
+
+        // DEMO MODE - EmailJS not configured
+        if (!emailjsConfigured) {
+            console.log(`📨 [DEMO] OTP for ${email}: ${otp}`);
+            showToast(`📨 [DEMO] OTP: ${otp} (Check console)`, 'info', 8000);
+            isSendingOTP = false;
+            return true;
+        }
+
+        try {
+            const templateParams = {
+                to_email: email,
+                to_name: name || 'User',
+                otp: otp,
+                subject: 'Your SPARKX Verification Code'
+            };
+
+            const response = await emailjs.send(
+                EMAILJS_CONFIG.SERVICE_ID,
+                EMAILJS_CONFIG.TEMPLATE_ID,
+                templateParams
+            );
+
+            console.log('✅ Email sent successfully:', response);
+            isSendingOTP = false;
+            return true;
+        } catch (error) {
+            console.error('❌ Email send failed:', error);
+            // Fallback to demo mode
+            console.log(`📨 [DEMO] OTP for ${email}: ${otp}`);
+            showToast(`📨 [DEMO] OTP: ${otp} (Email failed, using demo)`, 'info', 8000);
+            isSendingOTP = false;
+            return true;
+        }
+    }
+
+    async function sendOTP(contact, type, name) {
+        generatedOTP = generateOTP();
+        const email = contact;
+
+        showToast('📧 Sending OTP to ' + email + '...', 'info', 3000);
+
+        const sent = await sendOTPEmail(email, generatedOTP, name);
+
+        if (sent) {
+            otpContactDisplay.textContent = email;
+            startResendTimer(30);
+            otpError.classList.remove('show');
+            otpSuccess.classList.remove('show');
+            document.querySelectorAll('.otp-input').forEach(inp => {
+                inp.value = '';
+                inp.classList.remove('input-error', 'input-success');
+            });
+            document.querySelector('.otp-input[data-index="0"]').focus();
+
+            // Auto-verify after 3 seconds
+            if (otpAutoVerifyTimer) clearTimeout(otpAutoVerifyTimer);
+            otpAutoVerifyTimer = setTimeout(() => {
+                const otpDigits = generatedOTP.split('');
+                document.querySelectorAll('.otp-input').forEach((inp, i) => {
+                    if (inp) inp.value = otpDigits[i] || '';
+                });
+                verifyOTP(true);
+            }, 3000);
+        }
+        return sent;
+    }
+
+    function verifyOTP(auto = false) {
+        let entered = '';
+        document.querySelectorAll('.otp-input').forEach(inp => {
+            entered += inp.value;
+        });
+
+        if (entered.length !== 6) {
+            if (!auto) {
+                otpError.textContent = 'Please enter complete 6-digit OTP';
+                otpError.classList.add('show');
+            }
+            return;
+        }
+
+        if (entered === generatedOTP) {
+            otpError.classList.remove('show');
+            otpSuccess.classList.add('show');
+            document.querySelectorAll('.otp-input').forEach(inp => {
+                inp.classList.add('input-success');
+            });
+
+            if (pendingUser) {
+                const users = getUsers();
+                const userIndex = users.findIndex(u => u.id === pendingUser.id);
+                if (userIndex !== -1) {
+                    users[userIndex].isVerified = true;
+                    saveUsers(users);
+                    pendingUser.isVerified = true;
+                }
+            }
+
+            showToast('✅ Account verified successfully!', 'success');
+            setTimeout(() => {
+                if (pendingUser) {
+                    setLoggedInUser(pendingUser.id);
+                    loadDashboard();
+                }
+            }, 800);
+        } else {
+            if (!auto) {
+                otpError.textContent = 'Invalid OTP. Please try again.';
+                otpError.classList.add('show');
+                document.querySelectorAll('.otp-input').forEach(inp => {
+                    inp.classList.add('input-error');
+                });
+                setTimeout(() => {
+                    document.querySelectorAll('.otp-input').forEach(inp => {
+                        inp.classList.remove('input-error');
+                    });
+                }, 2000);
+            }
+        }
+    }
+
+    // ============================================================
+    // 10. OTP INPUT HANDLING
+    // ============================================================
+    otpInputs.forEach((input, index) => {
+        input.addEventListener('input', (e) => {
+            const val = e.target.value;
+            if (val.length === 1 && index < 5) {
+                otpInputs[index + 1].focus();
+            }
+            input.classList.remove('input-error', 'input-success');
+            otpError.classList.remove('show');
+        });
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                otpInputs[index - 1].focus();
+            }
+            if (e.key === 'Enter') {
+                verifyOTP(false);
+            }
+        });
+
+        input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const paste = (e.clipboardData || window.clipboardData).getData('text');
+            if (paste.length === 6 && /^\d+$/.test(paste)) {
+                paste.split('').forEach((char, i) => {
+                    if (otpInputs[i]) otpInputs[i].value = char;
+                });
+                otpInputs[5].focus();
+            }
+        });
+    });
+
+    // ============================================================
+    // 11. SIGNUP - FIXED
+    // ============================================================
+    function clearSignupErrors() {
+        [nameError, emailError, phoneError, passError, confirmError, referralError].forEach(el => el.classList.remove('show'));
+        [nameWrapper, emailWrapper, passWrapper, confirmWrapper, refWrapper, phoneWrapper].forEach(el => el.classList.remove('input-error'));
+    }
+
+    signupBtn.addEventListener('click', async function(e) {
+        e.preventDefault();
+        console.log('🔵 Signup button clicked');
+        
+        clearSignupErrors();
+
+        const name = fullName.value.trim();
+        const email = emailInput.value.trim();
+        const phone = phoneInput.value.trim();
+        const pass = password.value.trim();
+        const confirm = confirmPassword.value.trim();
+        const refCode = referralCode.value.trim().toUpperCase();
+
+        console.log('📝 Form data:', { name, email, phone, passLength: pass.length, confirmLength: confirm.length });
+
+        // Validation
+        if (!name || name.length < 2) {
+            nameWrapper.classList.add('input-error');
+            nameError.classList.add('show');
+            showToast('❌ Please enter your full name', 'error');
+            return;
+        }
+
+        if (!email || !isValidEmail(email)) {
+            emailWrapper.classList.add('input-error');
+            emailError.classList.add('show');
+            showToast('❌ Please enter a valid email', 'error');
+            return;
+        }
+
+        if (phone && !isValidPhone(phone)) {
+            phoneWrapper.classList.add('input-error');
+            phoneError.classList.add('show');
+            showToast('❌ Please enter a valid phone number', 'error');
+            return;
+        }
+
+        if (pass.length < 6) {
+            passWrapper.classList.add('input-error');
+            passError.classList.add('show');
+            showToast('❌ Password must be at least 6 characters', 'error');
+            return;
+        }
+
+        if (pass !== confirm) {
+            confirmWrapper.classList.add('input-error');
+            confirmError.classList.add('show');
+            showToast('❌ Passwords do not match', 'error');
+            return;
+        }
+
+        // Check if already registered
+        const users = getUsers();
+        if (users.find(u => u.contact.toLowerCase() === email.toLowerCase())) {
+            showToast('❌ This email is already registered!', 'error');
+            emailWrapper.classList.add('input-error');
+            emailError.textContent = 'Already registered. Please login.';
+            emailError.classList.add('show');
+            return;
+        }
+
+        // Check referral code
+        let referredBy = null;
+        if (refCode) {
+            const referrer = findUserByReferralCode(refCode);
+            if (!referrer) {
+                refWrapper.classList.add('input-error');
+                referralError.classList.add('show');
+                showToast('❌ Invalid referral code', 'error');
+                return;
+            }
+            referredBy = refCode;
+        }
+
+        // Format phone if provided
+        let formattedPhone = '';
+        if (phone) {
+            const countryCode = selectedCountry.code.replace('+', '');
+            const cleanedPhone = phone.replace(/[\s\-\(\)]/g, '');
+            formattedPhone = `+${countryCode}${cleanedPhone}`;
+        }
+
+        // Create user
+        pendingUser = {
+            id: Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
+            name: name,
+            contact: email,
+            phone: formattedPhone || '',
+            countryCode: selectedCountry.code,
+            countryFlag: selectedCountry.flag,
+            password: pass,
+            referralCode: generateReferralCode(name),
+            referredBy: referredBy,
+            balance: 10000 + Math.floor(Math.random() * 5000),
+            isVerified: false,
+            createdAt: new Date().toISOString()
+        };
+
+        const allUsers = getUsers();
+        allUsers.push(pendingUser);
+        saveUsers(allUsers);
+
+        console.log('✅ User created:', pendingUser);
+
+        // Send OTP
+        showToast('📨 Sending verification code...', 'info');
+        await sendOTP(email, 'email', name);
+        
+        // Show OTP card
+        showAuthCard('otpCard');
+        showToast('📨 Verification code sent to your email!', 'success');
+    });
+
+    // ============================================================
+    // 12. VERIFY OTP
+    // ============================================================
+    verifyOtpBtn.addEventListener('click', function() {
+        verifyOTP(false);
+    });
+
+    // ============================================================
+    // 13. RESEND OTP
+    // ============================================================
+    resendOtpBtn.addEventListener('click', async function() {
+        if (resendCooldown > 0) return;
+        if (pendingUser) {
+            await sendOTP(pendingUser.contact, 'email', pendingUser.name);
+            showToast('📨 New OTP sent to your email!', 'success');
+        }
+    });
+
+    // ============================================================
+    // 14. LOGIN
+    // ============================================================
+    function clearLoginErrors() {
+        [loginContactError, loginPassError].forEach(el => el.classList.remove('show'));
+        [loginContactWrapper, loginPassWrapper].forEach(el => el.classList.remove('input-error'));
+    }
+
+    loginBtn.addEventListener('click', async function() {
+        clearLoginErrors();
+
+        const contact = loginContact.value.trim();
+        const pass = loginPassword.value.trim();
+
+        if (!contact) {
+            loginContactWrapper.classList.add('input-error');
+            loginContactError.classList.add('show');
+            return;
+        }
+
+        if (!pass) {
+            loginPassWrapper.classList.add('input-error');
+            loginPassError.textContent = 'Please enter your password';
+            loginPassError.classList.add('show');
+            return;
+        }
+
+        const user = findUserByContact(contact);
+        if (!user) {
+            loginContactWrapper.classList.add('input-error');
+            loginContactError.textContent = 'No account found';
+            loginContactError.classList.add('show');
+            return;
+        }
+
+        if (user.password !== pass) {
+            loginPassWrapper.classList.add('input-error');
+            loginPassError.textContent = 'Wrong password';
+            loginPassError.classList.add('show');
+            return;
+        }
+
+        if (!user.isVerified) {
+            pendingUser = user;
+            await sendOTP(user.contact, 'email', user.name);
+            showAuthCard('otpCard');
+            showToast('⚠️ Please verify your account first', 'error');
+            return;
+        }
+
+        setLoggedInUser(user.id);
+        loadDashboard();
+        showToast('✅ Welcome back, ' + user.name + '!', 'success');
+    });
+
+    // ============================================================
+    // 15. DASHBOARD
+    // ============================================================
+    function loadDashboard() {
+        const user = getLoggedInUser();
+        if (!user) {
+            showAuth();
+            showAuthCard('loginCard');
+            return;
+        }
+
+        const users = getUsers();
+        const referred = users.filter(u => u.referredBy === user.referralCode);
+        const earnings = referred.length * 5;
+
+        dashUserName.textContent = user.name;
+        dashContact.textContent = user.contact;
+        dashReferralCode.textContent = user.referralCode;
+
+        const balance = user.balance || 12847;
+        dashBalance.textContent = '$' + balance.toLocaleString();
+        dashBalanceBig.textContent = '$' + balance.toLocaleString();
+        dashProfit.textContent = '+78%';
+        dashReferrals.textContent = referred.length;
+        dashEarnings.textContent = '$' + earnings;
+
+        if (user.isVerified) {
+            dashStatus.textContent = '✅ Verified';
+            dashVerifiedBadge.textContent = '✅ Verified';
+        } else {
+            dashStatus.textContent = '⏳ Not Verified';
+            dashVerifiedBadge.textContent = '⏳ Pending';
+        }
+
+        activityList.innerHTML = `
+            <li>
+                <div class="activity-text">🎉 <span class="highlight">Account created</span></div>
+                <div class="activity-time">${new Date(user.createdAt).toLocaleString()}</div>
+            </li>
+            <li>
+                <div class="activity-text">✅ <span class="highlight">${user.isVerified ? 'Verified' : 'Pending verification'}</span></div>
+                <div class="activity-time">${user.isVerified ? 'Verified' : 'Waiting...'}</div>
+            </li>
+            <li>
+                <div class="activity-text">🔗 <span class="highlight">Referral code: ${user.referralCode}</span></div>
+                <div class="activity-time">Active</div>
+            </li>
+            ${referred.length > 0 ? `
+            <li>
+                <div class="activity-text">👥 <span class="highlight">${referred.length} referrals</span></div>
+                <div class="activity-time">$${earnings} earned</div>
+            </li>
+            ` : ''}
+        `;
+
+        showDashboard();
+        updateClock();
+    }
+
+    // ============================================================
+    // 16. COPY REFERRAL CODE
+    // ============================================================
+    copyBtn.addEventListener('click', () => {
+        const code = dashReferralCode.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            showToast('📋 Referral code copied: ' + code, 'success');
+        }).catch(() => {
+            const range = document.createRange();
+            range.selectNode(dashReferralCode);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            showToast('📋 Referral code copied!', 'success');
+        });
+    });
+
+    // ============================================================
+    // 17. LOGOUT
+    // ============================================================
+    function logout() {
+        clearLoggedInUser();
+        showAuth();
+        showAuthCard('loginCard');
+        loginContact.value = '';
+        loginPassword.value = '';
+        clearLoginErrors();
+        showToast('👋 Logged out successfully', 'info');
+    }
+
+    logoutBtnHeader.addEventListener('click', logout);
+
+    // ============================================================
+    // 18. SWITCH CARDS
+    // ============================================================
+    document.getElementById('gotoLogin').addEventListener('click', () => {
+        showAuthCard('loginCard');
+        clearSignupErrors();
+    });
+
+    document.getElementById('gotoSignup').addEventListener('click', () => {
+        showAuthCard('signupCard');
+        clearLoginErrors();
+    });
+
+    document.getElementById('gotoLoginFromOtp').addEventListener('click', () => {
+        showAuthCard('loginCard');
+        clearLoginErrors();
+    });
+
+    // ============================================================
+    // 19. ENTER KEY SUPPORT
+    // ============================================================
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            if (signupCard.classList.contains('active')) {
+                signupBtn.click();
+            } else if (loginCard.classList.contains('active')) {
+                loginBtn.click();
+            } else if (otpCard.classList.contains('active')) {
+                verifyOTP(false);
+            }
+        }
+    });
+
+    // ============================================================
+    // 20. INIT
+    // ============================================================
+    (function init() {
+        renderCountries('');
+        phoneInput.placeholder = `e.g., ${selectedCountry.code} 555 123 4567`;
+
+        const user = getLoggedInUser();
+        if (user) {
+            const users = getUsers();
+            const currentUser = users.find(u => u.id === user.id);
+            if (currentUser && currentUser.isVerified) {
+                loadDashboard();
+                return;
+            }
+        }
+        showAuth();
+        showAuthCard('loginCard');
+        console.log('🚀 SPARKX App Started');
+    })();
+</script>
+</body>
+</html>

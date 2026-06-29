@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPARKX - Funds</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0B0E14;
+            color: #EDEFF3;
+            padding-bottom: 70px;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .top-header {
+            background: #0B0E14;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo i {
+            -webkit-text-fill-color: initial;
+            color: #E8B854;
+            margin-right: 4px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-actions .icon-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+        .header-actions .icon-btn:hover {
+            color: #E8B854;
+        }
+        .back-btn {
+            background: transparent;
+            border: 1px solid #232938;
+            border-radius: 40px;
+            padding: 6px 16px;
+            color: #9AA3B5;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-btn:hover {
+            border-color: #E8B854;
+            color: #EDEFF3;
+            background: rgba(232, 184, 84, 0.05);
+        }
+        .back-btn i {
+            font-size: 14px;
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 12px 16px;
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            z-index: 999;
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 10px;
+            color: #5a6478;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 0;
+            min-width: 50px;
+            text-decoration: none;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: #E8B854;
+        }
+        .nav-item:hover {
+            color: #E8B854;
+        }
+
+        /* ===== BALANCE CARD ===== */
+        .balance-card {
+            text-align: center;
+            padding: 6px 0;
+        }
+        .balance-card .total-label {
+            font-size: 14px;
+            color: #9AA3B5;
+        }
+        .balance-card .total-balance {
+            font-size: 38px;
+            font-weight: 700;
+            color: #EDEFF3;
+            margin: 4px 0;
+        }
+        .balance-card .total-balance .currency {
+            font-size: 24px;
+            color: #E8B854;
+        }
+        .balance-card .balance-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .balance-card .balance-change.positive {
+            background: rgba(0, 209, 122, 0.12);
+            color: #00D17A;
+        }
+
+        /* ===== DISTRIBUTION ===== */
+        .distribution-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .dist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .dist-item .dist-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .dist-item .dist-info {
+            flex: 1;
+        }
+        .dist-item .dist-info .dist-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+        .dist-item .dist-info .dist-top .dist-name {
+            color: #EDEFF3;
+        }
+        .dist-item .dist-info .dist-top .dist-value {
+            color: #9AA3B5;
+        }
+        .dist-item .dist-info .dist-bar {
+            height: 6px;
+            background: #232938;
+            border-radius: 10px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+        .dist-item .dist-info .dist-bar .dist-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.6s ease;
+        }
+
+        /* ===== TRANSACTIONS ===== */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .section-header h4 {
+            color: #EDEFF3;
+            font-size: 15px;
+        }
+        .section-header .view-all {
+            color: #E8B854;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 6px;
+            background: #0B0E14;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 12px;
+            border: 1px solid #232938;
+        }
+        .filter-tabs .filter-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #9AA3B5;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .filter-tabs .filter-btn.active {
+            background: #232938;
+            color: #EDEFF3;
+        }
+
+        .transactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .transactions-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .transactions-list::-webkit-scrollbar-track {
+            background: #0B0E14;
+            border-radius: 10px;
+        }
+        .transactions-list::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+
+        .tx-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 10px;
+            border: 1px solid #232938;
+        }
+        .tx-item .tx-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .tx-item .tx-left .tx-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .tx-item .tx-left .tx-icon.deposit {
+            background: rgba(0, 209, 122, 0.12);
+            color: #00D17A;
+        }
+        .tx-item .tx-left .tx-icon.withdraw {
+            background: rgba(255, 77, 94, 0.12);
+            color: #FF4D5E;
+        }
+        .tx-item .tx-left .tx-icon.trade {
+            background: rgba(232, 184, 84, 0.12);
+            color: #E8B854;
+        }
+        .tx-item .tx-left .tx-icon.bank {
+            background: rgba(232, 184, 84, 0.12);
+            color: #E8B854;
+        }
+        .tx-item .tx-left .tx-info .tx-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #EDEFF3;
+        }
+        .tx-item .tx-left .tx-info .tx-date {
+            font-size: 11px;
+            color: #9AA3B5;
+        }
+        .tx-item .tx-right .tx-amount {
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .tx-item .tx-right .tx-amount.positive {
+            color: #00D17A;
+        }
+        .tx-item .tx-right .tx-amount.negative {
+            color: #FF4D5E;
+        }
+        .tx-item .tx-right .tx-status {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+        .tx-item .tx-right .tx-status.completed {
+            background: rgba(0, 209, 122, 0.12);
+            color: #00D17A;
+        }
+        .tx-item .tx-right .tx-status.pending {
+            background: rgba(232, 184, 84, 0.12);
+            color: #E8B854;
+        }
+        .tx-item .tx-right .tx-status.failed {
+            background: rgba(255, 77, 94, 0.12);
+            color: #FF4D5E;
+        }
+
+        /* ===== TOAST ===== */
+        .toast-msg {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            max-width: 90%;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+            white-space: pre-line;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #00D17A;
+            color: #0B0E14;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* ===== LIVE CHAT STYLES ===== */
+        .chat-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            z-index: 999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D17A, #00b86a);
+            border: none;
+            color: #0B0E14;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: 0 4px 24px rgba(0, 209, 122, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 36px rgba(0, 209, 122, 0.5);
+        }
+        .chat-btn .pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(0, 209, 122, 0.3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .chat-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #FF4D5E;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 40px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 170px;
+            right: 24px;
+            width: 380px;
+            max-width: 90vw;
+            height: 520px;
+            max-height: 70vh;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        .chat-window.open {
+            display: flex;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #0B0E14, #1a1f2a);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+        }
+        .chat-header .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-header .info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0B0E14;
+        }
+        .chat-header .info .details .name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .chat-header .info .details .status {
+            font-size: 12px;
+            color: #00D17A;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .chat-header .info .details .status i {
+            font-size: 8px;
+        }
+        .chat-header .close-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-header .close-btn:hover {
+            background: rgba(255, 77, 94, 0.1);
+            color: #FF4D5E;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: msgIn 0.3s ease;
+            position: relative;
+        }
+        @keyframes msgIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 8px rgba(232, 184, 84, 0.15);
+        }
+        .message.admin {
+            align-self: flex-start;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            border: 1px solid #2d2d44;
+            border-bottom-left-radius: 4px;
+        }
+        .message .msg-time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+        .message.user .msg-time {
+            color: rgba(11, 14, 20, 0.6);
+        }
+        .message.admin .msg-time {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 10px 16px;
+            background: #1a1f2a;
+            border-radius: 16px;
+            border: 1px solid #2d2d44;
+            gap: 4px;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator.active {
+            display: flex;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #9AA3B5;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        .chat-input {
+            padding: 12px 16px;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #232938;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .chat-input input:focus {
+            border-color: #E8B854;
+            box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.08);
+        }
+        .chat-input input::placeholder {
+            color: #5a6478;
+        }
+        .chat-input .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .chat-input .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 14px;
+                margin: 8px 10px;
+            }
+            .balance-card .total-balance {
+                font-size: 30px;
+            }
+            .back-btn {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+            .chat-window {
+                bottom: 140px;
+                right: 10px;
+                width: calc(100vw - 20px);
+                height: 60vh;
+            }
+            .chat-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+                bottom: 80px;
+                right: 16px;
+            }
+            .toast-msg {
+                bottom: 160px;
+                font-size: 12px;
+                padding: 12px 20px;
+                width: 90%;
+            }
+            .filter-tabs .filter-btn {
+                font-size: 11px;
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOP HEADER ===== -->
+    <div class="top-header">
+        <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+        <div class="header-actions">
+            <button class="back-btn" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button class="icon-btn" onclick="location.href='notifications.html'">
+                <i class="fas fa-bell"></i>
+                <span class="badge">3</span>
+            </button>
+            <button class="icon-btn" onclick="location.href='profile.html'">
+                <i class="fas fa-user-circle" style="font-size:22px; color:#E8B854;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- FUNDS PAGE -->
+    <!-- ========================================================== -->
+
+    <!-- ===== TOTAL FUNDS ===== -->
+    <div class="glass-card">
+        <div class="balance-card">
+            <div class="total-label">💰 Total Funds</div>
+            <div class="total-balance">
+                <span class="currency">$</span><span id="totalBalance">12,847.50</span>
+            </div>
+            <div class="balance-change positive" id="balanceChange">
+                <i class="fas fa-arrow-up"></i> +2.4% (30 days)
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ASSET DISTRIBUTION ===== -->
+    <div class="glass-card">
+        <div class="section-header">
+            <h4>📊 Asset Distribution</h4>
+            <span class="view-all" onclick="showToast('📊 Showing all assets', '#E8B854')">View All</span>
+        </div>
+        <div class="distribution-grid" id="distributionGrid"></div>
+    </div>
+
+    <!-- ===== TRANSACTION HISTORY ===== -->
+    <div class="glass-card">
+        <div class="section-header">
+            <h4>📋 Transaction History</h4>
+            <span class="view-all" onclick="showToast('📋 Showing all transactions', '#E8B854')">View All</span>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="filter-btn active" onclick="filterTransactions('all')">All</button>
+            <button class="filter-btn" onclick="filterTransactions('deposit')">Deposits</button>
+            <button class="filter-btn" onclick="filterTransactions('withdraw')">Withdrawals</button>
+            <button class="filter-btn" onclick="filterTransactions('trade')">Trades</button>
+            <button class="filter-btn" onclick="filterTransactions('bank')">Bank</button>
+        </div>
+
+        <div class="transactions-list" id="transactionsList"></div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- LIVE CHAT WIDGET -->
+    <!-- ========================================================== -->
+
+    <button class="chat-btn" onclick="openChat()" id="chatBtn">
+        <span class="pulse"></span>
+        <i class="fas fa-comment-dots"></i>
+        <span class="badge">1</span>
+    </button>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="info">
+                <div class="avatar"><i class="fas fa-headset"></i></div>
+                <div class="details">
+                    <div class="name">SPARKX Support</div>
+                    <div class="status"><i class="fas fa-circle"></i> Online</div>
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message admin">
+                👋 Hello! Welcome to SPARKX Support.
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="message admin">
+                How can we help you today?
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BOTTOM NAVIGATION -->
+    <!-- ========================================================== -->
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <span class="nav-icon">🏠</span>Home
+        </a>
+        <a href="markets.html" class="nav-item">
+            <span class="nav-icon">📊</span>Markets
+        </a>
+        <a href="trade.html" class="nav-item">
+            <span class="nav-icon">⚡</span>Trade
+        </a>
+        <a href="wallet.html" class="nav-item">
+            <span class="nav-icon">💰</span>Wallet
+        </a>
+        <a href="profile.html" class="nav-item active">
+            <span class="nav-icon">👤</span>Profile
+        </a>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================================== -->
+    <script>
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+
+        // ===== DATA =====
+        const ASSETS = [
+            { symbol: 'BTC', name: 'Bitcoin', color: '#F7931A', value: 269.72 },
+            { symbol: 'ETH', name: 'Ethereum', color: '#627EEA', value: 1338.07 },
+            { symbol: 'BNB', name: 'BNB', color: '#F3BA2F', value: 1305.00 },
+            { symbol: 'SOL', name: 'Solana', color: '#9945FF', value: 1088.32 },
+            { symbol: 'XRP', name: 'XRP', color: '#00AAE4', value: 470.25 },
+            { symbol: 'ADA', name: 'Cardano', color: '#0033AD', value: 176.48 },
+            { symbol: 'USDT', name: 'Tether', color: '#26A17B', value: 5600.00 },
+            { symbol: 'DOGE', name: 'Dogecoin', color: '#C2A633', value: 641.75 },
+        ];
+
+        const TRANSACTIONS = [
+            { type: 'deposit', title: 'Deposit USDT', amount: 5000, date: '2026-06-26 14:30', status: 'completed' },
+            { type: 'trade', title: 'Buy BTC', amount: -345.50, date: '2026-06-26 12:15', status: 'completed' },
+            { type: 'withdraw', title: 'Withdraw ETH', amount: -1200, date: '2026-06-25 18:45', status: 'pending' },
+            { type: 'deposit', title: 'Deposit BTC', amount: 1200, date: '2026-06-25 10:00', status: 'completed' },
+            { type: 'trade', title: 'Sell ADA', amount: 85.20, date: '2026-06-24 16:20', status: 'completed' },
+            { type: 'bank', title: 'Bank Deposit - Chase', amount: 2500, date: '2026-06-24 09:45', status: 'completed' },
+        ];
+
+        let currentFilter = 'all';
+
+        function renderDistribution() {
+            const grid = document.getElementById('distributionGrid');
+            grid.innerHTML = '';
+            const totalValue = ASSETS.reduce((sum, a) => sum + a.value, 0);
+
+            ASSETS.forEach(asset => {
+                const percentage = (asset.value / totalValue) * 100;
+                const item = document.createElement('div');
+                item.className = 'dist-item';
+                item.innerHTML = `
+                    <div class="dist-icon" style="background:${asset.color}20; color:${asset.color};">
+                        ${asset.symbol.charAt(0)}
+                    </div>
+                    <div class="dist-info">
+                        <div class="dist-top">
+                            <span class="dist-name">${asset.symbol} - ${asset.name}</span>
+                            <span class="dist-value">$${asset.value.toFixed(2)} (${percentage.toFixed(1)}%)</span>
+                        </div>
+                        <div class="dist-bar">
+                            <div class="dist-fill" style="width:${percentage}%; background:${asset.color};"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        function renderTransactions(filter = 'all') {
+            const list = document.getElementById('transactionsList');
+            list.innerHTML = '';
+
+            let filtered = TRANSACTIONS;
+            if (filter !== 'all') {
+                filtered = TRANSACTIONS.filter(tx => tx.type === filter);
+            }
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align:center; padding:30px 0; color:#9AA3B5; font-size:14px;">
+                        <i class="fas fa-inbox" style="font-size:30px; display:block; margin-bottom:10px; color:#232938;"></i>
+                        No ${filter !== 'all' ? filter : ''} transactions found
+                    </div>
+                `;
+                return;
+            }
+
+            const icons = { deposit: 'fa-arrow-down', withdraw: 'fa-arrow-up', trade: 'fa-exchange-alt', bank: 'fa-university' };
+
+            filtered.forEach(tx => {
+                const amountClass = tx.amount >= 0 ? 'positive' : 'negative';
+                const amountSign = tx.amount >= 0 ? '+' : '';
+                const item = document.createElement('div');
+                item.className = 'tx-item';
+                item.innerHTML = `
+                    <div class="tx-left">
+                        <div class="tx-icon ${tx.type}">
+                            <i class="fas ${icons[tx.type] || 'fa-circle'}"></i>
+                        </div>
+                        <div class="tx-info">
+                            <div class="tx-title">${tx.title}</div>
+                            <div class="tx-date">${tx.date}</div>
+                        </div>
+                    </div>
+                    <div class="tx-right">
+                        <div class="tx-amount ${amountClass}">${amountSign}$${Math.abs(tx.amount).toFixed(2)}</div>
+                        <div class="tx-status ${tx.status}">${tx.status.charAt(0).toUpperCase() + tx.status.slice(1)}</div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function filterTransactions(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const text = btn.textContent.toLowerCase();
+                if (filter === 'all' && text === 'all') btn.classList.add('active');
+                if (filter === 'deposit' && text === 'deposits') btn.classList.add('active');
+                if (filter === 'withdraw' && text === 'withdrawals') btn.classList.add('active');
+                if (filter === 'trade' && text === 'trades') btn.classList.add('active');
+                if (filter === 'bank' && text === 'bank') btn.classList.add('active');
+            });
+            renderTransactions(filter);
+        }
+
+        // ===== LIVE CHAT =====
+        let isChatOpen = false;
+        let messageCount = 2;
+
+        function openChat() {
+            showToast(
+                `💬 Live Chat Opened! 🎯\n\n` +
+                `Our customer service team is ready to assist you.\n` +
+                `Please wait for a representative to connect.\n\n` +
+                `⏳ Estimated wait time: 1-2 minutes`,
+                '#00D17A'
+            );
+
+            setTimeout(() => {
+                const window = document.getElementById('chatWindow');
+                const btn = document.getElementById('chatBtn');
+                isChatOpen = true;
+                window.classList.add('open');
+                const badge = btn.querySelector('.badge');
+                if (badge) badge.style.display = 'none';
+                document.getElementById('chatInput').focus();
+            }, 1000);
+        }
+
+        function closeChat() {
+            document.getElementById('chatWindow').classList.remove('open');
+            isChatOpen = false;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            addMessage(message, 'user');
+            input.value = '';
+        }
+
+        function addMessage(text, type) {
+            const container = document.getElementById('chatMessages');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const typing = document.getElementById('typingIndicator');
+            typing.classList.remove('active');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = `${text} <span class="msg-time">${time}</span>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            messageCount++;
+            updateBadge();
+        }
+
+        function updateBadge() {
+            const badge = document.querySelector('.chat-btn .badge');
+            if (!badge) return;
+            const unread = messageCount - 1;
+            if (unread > 0) {
+                badge.textContent = unread;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color = '#00D17A') {
+            const existing = document.querySelector('.toast-msg');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.style.cssText = `
+                background: ${color};
+                color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+                border: 1px solid rgba(255,255,255,0.05);
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = '0.4s';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        renderDistribution();
+        renderTransactions('all');
+
+        console.log('💰 SPARKX Funds Page Loaded');
+        console.log('💬 Live Chat Professional Loaded');
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPARKX - Trade</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0B0E14;
+            color: #EDEFF3;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ===== AUTH CONTAINER ===== */
+        .auth-container {
+            max-width: 420px;
+            width: 100%;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 24px;
+            padding: 40px 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(232, 184, 84, 0.03), transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(0, 209, 122, 0.02), transparent 50%);
+            pointer-events: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== LOGO ===== */
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-logo .logo {
+            font-size: 30px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .auth-logo .logo i {
+            -webkit-text-fill-color: initial;
+            color: #E8B854;
+            margin-right: 6px;
+        }
+        .auth-logo p {
+            color: #9AA3B5;
+            font-size: 14px;
+            margin-top: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== TABS ===== */
+        .auth-tabs {
+            display: flex;
+            gap: 6px;
+            background: #0B0E14;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+            border: 1px solid #232938;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-tabs .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #9AA3B5;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .auth-tabs .tab-btn.active {
+            background: #232938;
+            color: #EDEFF3;
+        }
+        .auth-tabs .tab-btn:hover {
+            color: #EDEFF3;
+        }
+
+        /* ===== FORM ===== */
+        .auth-form {
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #9AA3B5;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .form-group label .required {
+            color: #FF4D5E;
+            margin-left: 2px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            background: #0B0E14;
+            border: 1.5px solid #232938;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+        .input-wrapper:focus-within {
+            border-color: #E8B854;
+            box-shadow: 0 0 0 4px rgba(232, 184, 84, 0.06);
+        }
+        .input-wrapper .input-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            min-width: 48px;
+            color: #5a6478;
+            font-size: 16px;
+            transition: 0.3s;
+            border-right: 1px solid #232938;
+            padding: 0 4px;
+        }
+        .input-wrapper:focus-within .input-icon {
+            color: #E8B854;
+            border-right-color: #E8B854;
+        }
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px;
+            background: transparent;
+            border: none;
+            color: #EDEFF3;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-wrapper input::placeholder {
+            color: #5a6478;
+        }
+        .input-wrapper .toggle-password {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            min-width: 44px;
+            color: #5a6478;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 16px;
+            border-left: 1px solid #232938;
+            padding: 0 4px;
+        }
+        .input-wrapper .toggle-password:hover {
+            color: #E8B854;
+        }
+        .input-wrapper:focus-within .toggle-password {
+            border-left-color: #E8B854;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 6px;
+        }
+        .forgot-password a {
+            color: #9AA3B5;
+            font-size: 13px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .forgot-password a:hover {
+            color: #E8B854;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            margin-top: 8px;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(232, 184, 84, 0.2);
+        }
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: #9AA3B5;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-footer a {
+            color: #E8B854;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .auth-footer a:hover {
+            opacity: 0.7;
+        }
+
+        .terms {
+            text-align: center;
+            font-size: 12px;
+            color: #5a6478;
+            margin-top: 18px;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+        .terms a {
+            color: #E8B854;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .terms a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .dashboard.active {
+            display: block;
+        }
+
+        /* Dashboard Header */
+        .dash-header {
+            background: #0B0E14;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .dash-header .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .dash-header .logo i {
+            -webkit-text-fill-color: initial;
+            color: #E8B854;
+            margin-right: 4px;
+        }
+        .dash-header .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .dash-header .header-actions .icon-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+        .dash-header .header-actions .icon-btn:hover {
+            color: #E8B854;
+        }
+        .dash-header .header-actions .icon-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -6px;
+            background: #FF4D5E;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 40px;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        /* Admin Link (Hidden) */
+        .admin-link {
+            background: transparent;
+            border: none;
+            color: transparent;
+            font-size: 0;
+            cursor: pointer;
+            text-decoration: none;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+            position: absolute;
+        }
+
+        /* 3-DOT MENU */
+        .dropdown-menu {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-menu .dropdown-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 8px;
+        }
+        .dropdown-menu .dropdown-btn:hover {
+            color: #E8B854;
+        }
+        .dropdown-menu .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 38px;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            min-width: 190px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            z-index: 200;
+            padding: 6px 0;
+        }
+        .dropdown-menu .dropdown-content.active {
+            display: block;
+        }
+        .dropdown-menu .dropdown-content a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: #9AA3B5;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .dropdown-menu .dropdown-content a:hover {
+            background: rgba(232, 184, 84, 0.06);
+            color: #EDEFF3;
+        }
+        .dropdown-menu .dropdown-content a i {
+            width: 18px;
+            color: #E8B854;
+        }
+        .dropdown-menu .dropdown-content .divider {
+            height: 1px;
+            background: #232938;
+            margin: 4px 12px;
+        }
+        .dropdown-menu .dropdown-content .logout-btn {
+            color: #FF4D5E;
+        }
+        .dropdown-menu .dropdown-content .logout-btn i {
+            color: #FF4D5E;
+        }
+
+        /* GLASS CARD */
+        .glass-card {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 12px 16px;
+        }
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            z-index: 999;
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 10px;
+            color: #5a6478;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 0;
+            min-width: 50px;
+            text-decoration: none;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: #E8B854;
+        }
+        .nav-item:hover {
+            color: #E8B854;
+        }
+
+        /* LIVE CHART */
+        .chart-container {
+            width: 100%;
+            height: 180px;
+            position: relative;
+        }
+        .chart-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* WELCOME */
+        .welcome-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+        }
+        .welcome-section .greeting h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .welcome-section .greeting p {
+            color: #9AA3B5;
+            font-size: 13px;
+        }
+        .welcome-section .date {
+            color: #9AA3B5;
+            font-size: 12px;
+            text-align: right;
+        }
+        .welcome-section .date .time {
+            color: #E8B854;
+            font-weight: 600;
+        }
+
+        /* QUICK STATS */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .quick-stat {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        .quick-stat .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .quick-stat .stat-value.green {
+            color: #00D17A;
+        }
+        .quick-stat .stat-value.gold {
+            color: #E8B854;
+        }
+        .quick-stat .stat-label {
+            font-size: 10px;
+            color: #9AA3B5;
+            margin-top: 2px;
+        }
+
+        /* BOTTOM COINS */
+        .bottom-coins {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .bottom-coin {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .bottom-coin:hover {
+            border-color: #E8B854;
+            transform: translateY(-2px);
+        }
+        .bottom-coin .bc-logo {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .bottom-coin .bc-name {
+            font-size: 12px;
+            color: #9AA3B5;
+        }
+        .bottom-coin .bc-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #EDEFF3;
+            margin-top: 4px;
+        }
+        .bottom-coin .bc-change {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .bottom-coin .bc-change.positive {
+            color: #00D17A;
+        }
+        .bottom-coin .bc-change.negative {
+            color: #FF4D5E;
+        }
+
+        /* TOAST */
+        .toast-msg {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            max-width: 90%;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+            white-space: pre-line;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #00D17A;
+            color: #0B0E14;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* LIVE CHAT */
+        .chat-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            z-index: 999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D17A, #00b86a);
+            border: none;
+            color: #0B0E14;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: 0 4px 24px rgba(0, 209, 122, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 36px rgba(0, 209, 122, 0.5);
+        }
+        .chat-btn .pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(0, 209, 122, 0.3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .chat-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #FF4D5E;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 40px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 170px;
+            right: 24px;
+            width: 380px;
+            max-width: 90vw;
+            height: 520px;
+            max-height: 70vh;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        .chat-window.open {
+            display: flex;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #0B0E14, #1a1f2a);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+        }
+        .chat-header .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-header .info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0B0E14;
+        }
+        .chat-header .info .details .name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .chat-header .info .details .status {
+            font-size: 12px;
+            color: #00D17A;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .chat-header .close-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-header .close-btn:hover {
+            background: rgba(255, 77, 94, 0.1);
+            color: #FF4D5E;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: msgIn 0.3s ease;
+            position: relative;
+        }
+        @keyframes msgIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 8px rgba(232, 184, 84, 0.15);
+        }
+        .message.admin {
+            align-self: flex-start;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            border: 1px solid #2d2d44;
+            border-bottom-left-radius: 4px;
+        }
+        .message .msg-time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+        .message.user .msg-time {
+            color: rgba(11, 14, 20, 0.6);
+        }
+        .message.admin .msg-time {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 10px 16px;
+            background: #1a1f2a;
+            border-radius: 16px;
+            border: 1px solid #2d2d44;
+            gap: 4px;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator.active {
+            display: flex;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #9AA3B5;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        .chat-input {
+            padding: 12px 16px;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #232938;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .chat-input input:focus {
+            border-color: #E8B854;
+            box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.08);
+        }
+        .chat-input input::placeholder {
+            color: #5a6478;
+        }
+        .chat-input .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .chat-input .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 24px 16px;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .input-wrapper .input-icon {
+                width: 40px;
+                min-width: 40px;
+                font-size: 14px;
+            }
+            .input-wrapper .toggle-password {
+                width: 40px;
+                min-width: 40px;
+            }
+            .input-wrapper input {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+            .quick-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .bottom-coins {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 8px;
+            }
+            .welcome-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+            .welcome-section .date {
+                text-align: left;
+            }
+            .chart-container {
+                height: 140px;
+            }
+            .chat-window {
+                bottom: 140px;
+                right: 10px;
+                width: calc(100vw - 20px);
+                height: 60vh;
+            }
+            .chat-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+                bottom: 80px;
+                right: 16px;
+            }
+            .dropdown-menu .dropdown-content {
+                right: -10px;
+                min-width: 170px;
+            }
+            .toast-msg {
+                bottom: 160px;
+                font-size: 12px;
+                padding: 12px 20px;
+                width: 90%;
+            }
+        }
+        @media (min-width: 481px) and (max-width: 768px) {
+            .quick-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================================== -->
+    <!-- AUTH CONTAINER (Login + Register) -->
+    <!-- ========================================================== -->
+    <div class="auth-container" id="authContainer">
+
+        <!-- Logo -->
+        <div class="auth-logo">
+            <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+            <p>Trade · Invest · Grow</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+            <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+            <button class="tab-btn" onclick="switchTab('register')">Sign Up</button>
+        </div>
+
+        <!-- ===== SIGN IN FORM ===== -->
+        <div class="auth-form active" id="loginForm">
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email or Phone <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><i class="fas fa-envelope"></i></span>
+                        <input type="text" id="loginEmail" placeholder="Enter your email or phone" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><i class="fas fa-lock"></i></span>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" />
+                        <span class="toggle-password" onclick="togglePassword('loginPassword')">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="#" onclick="showToast('📧 Password reset link sent!', '#E8B854')">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn-submit"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                Don't have an account? <a href="#" onclick="switchTab('register')">Sign Up</a>
+            </div>
+            <div class="terms">
+                By signing in, you agree to our <a href="#">Terms of Service</a> &amp; <a href="#">Privacy Policy</a>
+            </div>
+        </div>
+
+        <!-- ===== SIGN UP FORM ===== -->
+        <div class="auth-form" id="registerForm">
+            <form onsubmit="handleRegister(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <span class="input-icon"><i class="fas fa-user"></i></span>
+                            <input type="text" id="regFirstName" placeholder="John" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <span class="input-icon"><i class="fas fa-user"></i></span>
+                            <input type="text" id="regLastName" placeholder="Doe" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Email or Phone <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><i class="fas fa-envelope"></i></span>
+                        <input type="text" id="regEmail" placeholder="Enter your email or phone" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><i class="fas fa-lock"></i></span>
+                        <input type="password" id="regPassword" placeholder="Create a strong password" />
+                        <span class="toggle-password" onclick="togglePassword('regPassword')">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><i class="fas fa-check-circle"></i></span>
+                        <input type="password" id="regConfirmPassword" placeholder="Confirm your password" />
+                        <span class="toggle-password" onclick="togglePassword('regConfirmPassword')">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Referral Code <span style="color:#5a6478; font-size:12px;">(Optional)</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><i class="fas fa-gift"></i></span>
+                        <input type="text" id="regReferral" placeholder="Enter referral code" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit"><i class="fas fa-user-plus"></i> Create Account</button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="#" onclick="switchTab('login')">Sign In</a>
+            </div>
+            <div class="terms">
+                By creating an account, you agree to our <a href="#">Terms of Service</a> &amp; <a href="#">Privacy Policy</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- DASHBOARD (After Login) -->
+    <!-- ========================================================== -->
+    <div class="dashboard" id="dashboard">
+
+        <!-- Dashboard Header -->
+        <div class="dash-header">
+            <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+            <div class="header-actions">
+
+                <!-- ===== ADMIN LINK (Hidden - No Text, No Icon) ===== -->
+                <a href="admin.html" class="admin-link" id="adminLink">Admin Panel</a>
+
+                <button class="icon-btn" onclick="location.href='notifications.html'">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </button>
+
+                <div class="dropdown-menu">
+                    <button class="dropdown-btn" onclick="toggleDropdown()">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                    <div class="dropdown-content" id="dropdownContent">
+                        <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+                        <a href="kyc.html"><i class="fas fa-id-card"></i> KYC</a>
+                        <a href="plans.html"><i class="fas fa-crown"></i> Plans</a>
+                        <a href="achievements.html"><i class="fas fa-trophy"></i> Achievements</a>
+                        <a href="security.html"><i class="fas fa-shield-alt"></i> Security</a>
+                        <a href="funds.html"><i class="fas fa-coins"></i> Funds</a>
+                        <a href="referral.html"><i class="fas fa-share-alt"></i> Referral</a>
+                        <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                        <a href="customer-service.html"><i class="fas fa-headset"></i> Customer Service</a>
+                        <div class="divider"></div>
+                        <a href="#" class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div style="padding:16px 0;">
+
+            <!-- Welcome -->
+            <div class="glass-card">
+                <div class="welcome-section">
+                    <div class="greeting">
+                        <h2 id="userGreeting">👋 Welcome back, John!</h2>
+                        <p>Ready to trade and invest with SPARKX?</p>
+                    </div>
+                    <div class="date">
+                        <div id="currentDate">Sunday, 27 June 2026</div>
+                        <div class="time" id="currentTime">14:30:45</div>
+                    </div>
+                </div>
+                <div class="quick-stats">
+                    <div class="quick-stat">
+                        <div class="stat-value gold">$12,847</div>
+                        <div class="stat-label">Balance</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="stat-value green">78%</div>
+                        <div class="stat-label">Win Rate</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="stat-value">47</div>
+                        <div class="stat-label">Trades</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="stat-value gold">5</div>
+                        <div class="stat-label">Achievements</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Chart -->
+            <div class="glass-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <h4 style="color:#EDEFF3; font-size:14px;">📈 Live Market Chart</h4>
+                    <span style="color:#00D17A; font-size:11px;">
+                        <i class="fas fa-circle" style="font-size:8px;"></i> Live
+                    </span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="liveChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Bottom Coins -->
+            <div class="glass-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <h4 style="color:#EDEFF3; font-size:14px;">⭐ Top Assets</h4>
+                    <a href="markets.html" style="color:#E8B854; font-size:12px; text-decoration:none;">View All</a>
+                </div>
+                <div class="bottom-coins">
+                    <div class="bottom-coin" onclick="location.href='trade.html?coin=bitcoin'">
+                        <span class="bc-logo">₿</span>
+                        <div class="bc-name">Bitcoin</div>
+                        <div class="bc-price">$59,937</div>
+                        <div class="bc-change positive">+0.37%</div>
+                    </div>
+                    <div class="bottom-coin" onclick="location.href='trade.html?coin=ethereum'">
+                        <span class="bc-logo">⟠</span>
+                        <div class="bc-name">Ethereum</div>
+                        <div class="bc-price">$1,575</div>
+                        <div class="bc-change positive">+0.46%</div>
+                    </div>
+                    <div class="bottom-coin" onclick="location.href='trade.html?coin=gold'">
+                        <span class="bc-logo">🥇</span>
+                        <div class="bc-name">Gold</div>
+                        <div class="bc-price">$1,950</div>
+                        <div class="bc-change positive">+0.30%</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- LIVE CHAT WIDGET -->
+    <!-- ========================================================== -->
+
+    <button class="chat-btn" onclick="openChat()" id="chatBtn">
+        <span class="pulse"></span>
+        <i class="fas fa-comment-dots"></i>
+        <span class="badge">1</span>
+    </button>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="info">
+                <div class="avatar"><i class="fas fa-headset"></i></div>
+                <div class="details">
+                    <div class="name">SPARKX Support</div>
+                    <div class="status"><i class="fas fa-circle"></i> Online</div>
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message admin">
+                👋 Hello! Welcome to SPARKX Support.
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="message admin">
+                How can we help you today?
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BOTTOM NAVIGATION -->
+    <!-- ========================================================== -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="showDashboard()">
+            <span class="nav-icon">🏠</span>Home
+        </a>
+        <a href="markets.html" class="nav-item">
+            <span class="nav-icon">📊</span>Markets
+        </a>
+        <a href="trade.html" class="nav-item">
+            <span class="nav-icon">⚡</span>Trade
+        </a>
+        <a href="wallet.html" class="nav-item">
+            <span class="nav-icon">💰</span>Wallet
+        </a>
+        <a href="profile.html" class="nav-item">
+            <span class="nav-icon">👤</span>Profile
+        </a>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================================== -->
+    <script>
+        // ============================================================
+        //  SWITCH TABS
+        // ============================================================
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tabs .tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+
+            if (tab === 'login') {
+                document.querySelector('.auth-tabs .tab-btn:first-child').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('.auth-tabs .tab-btn:last-child').classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+
+        // ============================================================
+        //  TOGGLE PASSWORD
+        // ============================================================
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = input.parentElement.querySelector('.toggle-password i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // ============================================================
+        //  GENERATE UID
+        // ============================================================
+        function generateUID() {
+            const random = Math.floor(100000 + Math.random() * 900000);
+            return 'SPX-' + random + '-001';
+        }
+
+        // ============================================================
+        //  HANDLE LOGIN
+        // ============================================================
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email) {
+                showToast('⚠️ Please enter your email or phone.', '#FF4D5E');
+                return;
+            }
+            if (!password || password.length < 6) {
+                showToast('⚠️ Password must be at least 6 characters.', '#FF4D5E');
+                return;
+            }
+
+            const userData = JSON.parse(localStorage.getItem('sparkxUser'));
+
+            if (userData && userData.emailPhone === email) {
+                showToast(`✅ Welcome back, ${userData.firstName}!`, '#00D17A');
+                showDashboard(userData);
+                return;
+            }
+
+            if (email === 'demo@sparkx.com' || email === 'demo') {
+                showToast('✅ Welcome back, Demo User!', '#00D17A');
+                showDashboard({ firstName: 'Demo', lastName: 'User', uid: 'SPX-DEMO-001' });
+                return;
+            }
+
+            showToast('⚠️ Account not found. Please Sign Up.', '#FF4D5E');
+        }
+
+        // ============================================================
+        //  HANDLE REGISTER
+        // ============================================================
+        function handleRegister(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('regFirstName').value.trim();
+            const lastName = document.getElementById('regLastName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const referral = document.getElementById('regReferral').value.trim();
+
+            if (!firstName || !lastName) {
+                showToast('⚠️ Please enter your full name.', '#FF4D5E');
+                return;
+            }
+            if (!email) {
+                showToast('⚠️ Please enter email or phone.', '#FF4D5E');
+                return;
+            }
+            if (!password || password.length < 6) {
+                showToast('⚠️ Password must be at least 6 characters.', '#FF4D5E');
+                return;
+            }
+            if (password !== confirmPassword) {
+                showToast('⚠️ Passwords do not match.', '#FF4D5E');
+                return;
+            }
+
+            const uid = generateUID();
+            const userData = {
+                firstName: firstName,
+                lastName: lastName,
+                emailPhone: email,
+                uid: uid,
+                referralLink: 'https://sparkx.com/ref/' + uid,
+                joinedDate: new Date().toISOString()
+            };
+
+            localStorage.setItem('sparkxUser', JSON.stringify(userData));
+
+            sendToAdmin({
+                type: 'user',
+                uid: uid,
+                name: firstName + ' ' + lastName,
+                email: email,
+                status: 'active'
+            });
+
+            showToast(`✅ Welcome ${firstName}! Account created successfully.`, '#00D17A');
+            showDashboard(userData);
+        }
+
+        // ============================================================
+        //  SHOW DASHBOARD
+        // ============================================================
+        function showDashboard(userData) {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+
+            if (userData) {
+                document.getElementById('userGreeting').textContent = `👋 Welcome back, ${userData.firstName}!`;
+            }
+
+            if (!window.chartInitialized) {
+                initChart();
+                window.chartInitialized = true;
+            }
+        }
+
+        // ============================================================
+        //  HANDLE LOGOUT
+        // ============================================================
+        function handleLogout() {
+            document.getElementById('authContainer').style.display = 'block';
+            document.getElementById('dashboard').classList.remove('active');
+            showToast('🔒 Logged out successfully!', '#E8B854');
+        }
+
+        // ============================================================
+        //  DATE & TIME
+        // ============================================================
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateEl = document.getElementById('currentDate');
+            const timeEl = document.getElementById('currentTime');
+            if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', options);
+            if (timeEl) timeEl.textContent = now.toLocaleTimeString('en-US', { hour12: false });
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // ============================================================
+        //  DROPDOWN
+        // ============================================================
+        function toggleDropdown() {
+            document.getElementById('dropdownContent').classList.toggle('active');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.querySelector('.dropdown-menu');
+            if (menu && !menu.contains(e.target)) {
+                document.getElementById('dropdownContent').classList.remove('active');
+            }
+        });
+
+        // ============================================================
+        //  LIVE CHART
+        // ============================================================
+        function initChart() {
+            const ctx = document.getElementById('liveChart');
+            if (!ctx) return;
+
+            const chartCtx = ctx.getContext('2d');
+            const labels = [];
+            const data = [];
+            for (let i = 0; i < 30; i++) {
+                labels.push(i + '');
+                data.push(50000 + Math.random() * 10000);
+            }
+
+            const chart = new Chart(chartCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'BTC/USD',
+                        data: data,
+                        borderColor: '#E8B854',
+                        backgroundColor: 'rgba(232, 184, 84, 0.06)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false, grid: { display: false } },
+                        y: {
+                            display: true,
+                            grid: { color: '#232938', drawBorder: false },
+                            ticks: { color: '#9AA3B5', font: { size: 10 }, maxTicksLimit: 6 }
+                        }
+                    }
+                }
+            });
+
+            setInterval(() => {
+                const last = data[data.length - 1] || 50000;
+                const change = (Math.random() - 0.5) * 200;
+                const newVal = Math.max(10000, last + change);
+                data.push(newVal);
+                if (data.length > 60) data.shift();
+                chart.data.datasets[0].data = data;
+                chart.update('none');
+            }, 3000);
+        }
+
+        // ============================================================
+        //  SEND TO ADMIN
+        // ============================================================
+        function sendToAdmin(data) {
+            let allData = JSON.parse(localStorage.getItem('sparkxAdminData')) || [];
+            allData.push({
+                ...data,
+                timestamp: new Date().toISOString(),
+                status: data.status || 'pending'
+            });
+            localStorage.setItem('sparkxAdminData', JSON.stringify(allData));
+            return true;
+        }
+
+        // ============================================================
+        //  LIVE CHAT
+        // ============================================================
+        let isChatOpen = false;
+        let messageCount = 2;
+
+        function openChat() {
+            showToast(
+                `💬 Live Chat Opened! 🎯\n\n` +
+                `Our customer service team is ready to assist you.\n` +
+                `Please wait for a representative to connect.\n\n` +
+                `⏳ Estimated wait time: 1-2 minutes`,
+                '#00D17A'
+            );
+            setTimeout(() => {
+                const window = document.getElementById('chatWindow');
+                const btn = document.getElementById('chatBtn');
+                isChatOpen = true;
+                window.classList.add('open');
+                const badge = btn.querySelector('.badge');
+                if (badge) badge.style.display = 'none';
+                document.getElementById('chatInput').focus();
+            }, 1000);
+        }
+
+        function closeChat() {
+            document.getElementById('chatWindow').classList.remove('open');
+            isChatOpen = false;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage(message, 'user');
+
+            sendToAdmin({
+                type: 'chat',
+                uid: 'SPX-472356-001',
+                name: 'John Doe',
+                message: message,
+                userMessage: true
+            });
+
+            input.value = '';
+            showToast('💬 Message sent!', '#6C3CE1');
+        }
+
+        function addMessage(text, type) {
+            const container = document.getElementById('chatMessages');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const typing = document.getElementById('typingIndicator');
+            typing.classList.remove('active');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = `${text} <span class="msg-time">${time}</span>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            messageCount++;
+            updateBadge();
+        }
+
+        function updateBadge() {
+            const badge = document.querySelector('.chat-btn .badge');
+            if (!badge) return;
+            const unread = messageCount - 1;
+            if (unread > 0) {
+                badge.textContent = unread;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        //  TOAST
+        // ============================================================
+        function showToast(msg, color = '#00D17A') {
+            const existing = document.querySelector('.toast-msg');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.style.cssText = `
+                background: ${color};
+                color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+                border: 1px solid rgba(255,255,255,0.05);
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = '0.4s';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        // ============================================================
+        //  CHECK LOGIN STATUS
+        // ============================================================
+        function checkLogin() {
+            const userData = JSON.parse(localStorage.getItem('sparkxUser'));
+            if (userData) {
+                showDashboard(userData);
+            }
+        }
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        checkLogin();
+
+        console.log('🚀 SPARKX Platform Loaded');
+        console.log('📋 Login + Register + Dashboard in one page');
+        console.log('🎨 Colors: Trade Page Style');
+        console.log('🔗 Admin link: admin.html (hidden)');
+    </script>
+
+</body>
+</html>

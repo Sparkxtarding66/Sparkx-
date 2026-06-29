@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPARKX - Customer Service</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0B0E14;
+            color: #EDEFF3;
+            padding-bottom: 70px;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .top-header {
+            background: #0B0E14;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo i {
+            -webkit-text-fill-color: initial;
+            color: #E8B854;
+            margin-right: 4px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-actions .icon-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+        .header-actions .icon-btn:hover {
+            color: #E8B854;
+        }
+
+        /* ===== BACK BUTTON ===== */
+        .back-btn {
+            background: transparent;
+            border: 1px solid #232938;
+            border-radius: 40px;
+            padding: 6px 16px;
+            color: #9AA3B5;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-btn:hover {
+            border-color: #E8B854;
+            color: #EDEFF3;
+            background: rgba(232, 184, 84, 0.05);
+        }
+        .back-btn i {
+            font-size: 14px;
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 12px 16px;
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            z-index: 999;
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 10px;
+            color: #5a6478;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 0;
+            min-width: 50px;
+            text-decoration: none;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: #E8B854;
+        }
+        .nav-item:hover {
+            color: #E8B854;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            text-align: center;
+            padding: 6px 0;
+        }
+        .page-header h2 {
+            color: #EDEFF3;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .page-header p {
+            color: #9AA3B5;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* ===== CONTACT CARDS ===== */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .contact-card {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .contact-card:hover {
+            border-color: #E8B854;
+            transform: translateY(-3px);
+        }
+        .contact-card .cc-icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .contact-card .cc-icon.green {
+            color: #00D17A;
+        }
+        .contact-card .cc-icon.gold {
+            color: #E8B854;
+        }
+        .contact-card .cc-icon.purple {
+            color: #6C3CE1;
+        }
+        .contact-card .cc-icon.red {
+            color: #FF4D5E;
+        }
+        .contact-card .cc-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .contact-card .cc-desc {
+            font-size: 12px;
+            color: #9AA3B5;
+            margin-top: 2px;
+        }
+
+        /* ===== LIVE CHAT BIG BUTTON ===== */
+        .live-chat-big {
+            background: linear-gradient(135deg, #00D17A, #00b86a);
+            border: none;
+            border-radius: 14px;
+            padding: 18px;
+            width: 100%;
+            color: #0B0E14;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .live-chat-big:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(0, 209, 122, 0.3);
+        }
+        .live-chat-big i {
+            font-size: 24px;
+        }
+
+        /* ===== FAQ ===== */
+        .faq-item {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-top: 8px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .faq-item:hover {
+            border-color: #E8B854;
+        }
+        .faq-item .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #EDEFF3;
+        }
+        .faq-item .faq-question i {
+            color: #9AA3B5;
+            transition: 0.3s;
+        }
+        .faq-item .faq-answer {
+            font-size: 13px;
+            color: #9AA3B5;
+            margin-top: 8px;
+            display: none;
+            line-height: 1.6;
+        }
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+        .faq-item.open .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        /* ===== SOCIAL LINKS ===== */
+        .social-links {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .social-link {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid #232938;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #9AA3B5;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .social-link:hover {
+            border-color: #E8B854;
+            color: #E8B854;
+            transform: translateY(-3px);
+        }
+
+        /* ===== CHAT BUTTON (Floating) ===== */
+        .chat-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            z-index: 999;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D17A, #00b86a);
+            border: none;
+            color: #0B0E14;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 24px rgba(0, 209, 122, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 36px rgba(0, 209, 122, 0.5);
+        }
+        .chat-btn .pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(0, 209, 122, 0.3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .chat-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #FF4D5E;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 40px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* ===== CHAT WINDOW ===== */
+        .chat-window {
+            position: fixed;
+            bottom: 170px;
+            right: 24px;
+            width: 380px;
+            max-width: 90vw;
+            height: 500px;
+            max-height: 70vh;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        .chat-window.open {
+            display: flex;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #00D17A, #00b86a);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-header .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-header .info .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0B0E14;
+        }
+        .chat-header .info .details .name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0B0E14;
+        }
+        .chat-header .info .details .status {
+            font-size: 12px;
+            color: rgba(11, 14, 20, 0.7);
+        }
+        .chat-header .close-btn {
+            background: transparent;
+            border: none;
+            color: #0B0E14;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: 0.3s;
+        }
+        .chat-header .close-btn:hover {
+            opacity: 1;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: msgIn 0.3s ease;
+        }
+        @keyframes msgIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            border-bottom-right-radius: 4px;
+        }
+        .message.admin {
+            align-self: flex-start;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            border: 1px solid #232938;
+            border-bottom-left-radius: 4px;
+        }
+        .message .time {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+            display: block;
+        }
+        .message.user .time {
+            color: rgba(11, 14, 20, 0.5);
+        }
+
+        .chat-input {
+            padding: 12px 16px;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #232938;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .chat-input input:focus {
+            border-color: #E8B854;
+        }
+        .chat-input input::placeholder {
+            color: #5a6478;
+        }
+        .chat-input .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-input .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== TOAST ===== */
+        .toast-msg {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            max-width: 90%;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+            white-space: pre-line;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #00D17A;
+            color: #0B0E14;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 14px;
+                margin: 8px 10px;
+            }
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .back-btn {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+            .chat-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+                bottom: 80px;
+                right: 16px;
+            }
+            .live-chat-big {
+                font-size: 15px;
+                padding: 14px;
+            }
+            .social-links {
+                gap: 12px;
+            }
+            .social-link {
+                width: 42px;
+                height: 42px;
+                font-size: 17px;
+            }
+            .chat-window {
+                bottom: 140px;
+                right: 10px;
+                width: calc(100vw - 20px);
+                height: 60vh;
+            }
+            .toast-msg {
+                bottom: 160px;
+                font-size: 12px;
+                padding: 12px 20px;
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOP HEADER ===== -->
+    <div class="top-header">
+        <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+        <div class="header-actions">
+            <button class="back-btn" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button class="icon-btn" onclick="location.href='notifications.html'">
+                <i class="fas fa-bell"></i>
+                <span class="badge">3</span>
+            </button>
+            <button class="icon-btn" onclick="location.href='profile.html'">
+                <i class="fas fa-user-circle" style="font-size:22px; color:#E8B854;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- CUSTOMER SERVICE PAGE -->
+    <!-- ========================================================== -->
+
+    <div class="glass-card">
+        <div class="page-header">
+            <h2>🛟 Customer Service</h2>
+            <p>We're here to help you 24/7</p>
+        </div>
+
+        <!-- ===== LIVE CHAT BIG BUTTON ===== -->
+        <button class="live-chat-big" onclick="openChat()">
+            <i class="fas fa-comment-dots"></i>
+            💬 Live Chat Now
+        </button>
+    </div>
+
+    <!-- ===== CONTACT OPTIONS ===== -->
+    <div class="glass-card">
+        <h4 style="color:#EDEFF3; font-size:14px; font-weight:600; margin-bottom:10px;">📞 Contact Us</h4>
+        <div class="contact-grid">
+            <div class="contact-card" onclick="showToast('📧 Email: support@sparkx.com', '#E8B854')">
+                <span class="cc-icon gold"><i class="fas fa-envelope"></i></span>
+                <div class="cc-title">Email</div>
+                <div class="cc-desc">support@sparkx.com</div>
+            </div>
+            <div class="contact-card" onclick="showToast('📱 Phone: +1 234 567 890', '#E8B854')">
+                <span class="cc-icon green"><i class="fas fa-phone"></i></span>
+                <div class="cc-title">Phone</div>
+                <div class="cc-desc">+1 234 567 890</div>
+            </div>
+            <div class="contact-card" onclick="openChat()">
+                <span class="cc-icon purple"><i class="fas fa-comment-dots"></i></span>
+                <div class="cc-title">Live Chat</div>
+                <div class="cc-desc">Chat with support</div>
+            </div>
+            <div class="contact-card" onclick="window.open('https://sparkx.com', '_blank')">
+                <span class="cc-icon red"><i class="fas fa-globe"></i></span>
+                <div class="cc-title">Website</div>
+                <div class="cc-desc">sparkx.com</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SOCIAL LINKS ===== -->
+    <div class="glass-card">
+        <h4 style="color:#EDEFF3; font-size:14px; font-weight:600; margin-bottom:10px;">🌐 Follow Us</h4>
+        <div class="social-links">
+            <a href="#" class="social-link" onclick="showToast('📘 Facebook: @sparkx', '#E8B854')"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="social-link" onclick="showToast('🐦 Twitter: @sparkx', '#E8B854')"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-link" onclick="showToast('📸 Instagram: @sparkx', '#E8B854')"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-link" onclick="showToast('💼 LinkedIn: sparkx', '#E8B854')"><i class="fab fa-linkedin"></i></a>
+            <a href="#" class="social-link" onclick="showToast('▶️ YouTube: sparkx', '#E8B854')"><i class="fab fa-youtube"></i></a>
+            <a href="#" class="social-link" onclick="showToast('📱 Telegram: @sparkx', '#E8B854')"><i class="fab fa-telegram"></i></a>
+        </div>
+    </div>
+
+    <!-- ===== FAQ ===== -->
+    <div class="glass-card">
+        <h4 style="color:#EDEFF3; font-size:14px; font-weight:600; margin-bottom:10px;">❓ Frequently Asked Questions</h4>
+
+        <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-question">
+                How do I start trading?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">To start trading, simply sign up, complete KYC verification, deposit funds, and go to the Trade page. Select your asset and start trading!</div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-question">
+                How do I withdraw my funds?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">Go to Wallet → Withdraw, select your asset, enter the amount and wallet address, then submit your request. Withdrawals are processed within 1-3 business days.</div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-question">
+                What is KYC and why do I need it?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">KYC (Know Your Customer) is a verification process to ensure security and compliance. It helps prevent fraud and keeps your account safe.</div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-question">
+                How can I contact support?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">You can contact us via Live Chat (available 24/7), email at support@sparkx.com, or phone at +1 234 567 890. We're here to help!</div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- LIVE CHAT WIDGET -->
+    <!-- ========================================================== -->
+
+    <!-- Chat Button -->
+    <button class="chat-btn" onclick="openChat()" id="chatBtn">
+        <span class="pulse"></span>
+        <i class="fas fa-comment-dots"></i>
+        <span class="badge">1</span>
+    </button>
+
+    <!-- Chat Window -->
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="info">
+                <div class="avatar">S</div>
+                <div class="details">
+                    <div class="name">SPARKX Support</div>
+                    <div class="status"><i class="fas fa-circle" style="color:#00D17A;"></i> Online</div>
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message admin">
+                👋 Hello! Welcome to SPARKX Support.
+                <span class="time">Just now</span>
+            </div>
+            <div class="message admin">
+                How can we help you today?
+                <span class="time">Just now</span>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BOTTOM NAVIGATION -->
+    <!-- ========================================================== -->
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <span class="nav-icon">🏠</span>Home
+        </a>
+        <a href="markets.html" class="nav-item">
+            <span class="nav-icon">📊</span>Markets
+        </a>
+        <a href="trade.html" class="nav-item">
+            <span class="nav-icon">⚡</span>Trade
+        </a>
+        <a href="wallet.html" class="nav-item">
+            <span class="nav-icon">💰</span>Wallet
+        </a>
+        <a href="profile.html" class="nav-item active">
+            <span class="nav-icon">👤</span>Profile
+        </a>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================================== -->
+    <script>
+        let isChatOpen = false;
+        let messageCount = 2;
+
+        // ============================================================
+        //  GO HOME
+        // ============================================================
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+
+        // ============================================================
+        //  TOGGLE FAQ
+        // ============================================================
+        function toggleFaq(element) {
+            element.classList.toggle('open');
+        }
+
+        // ============================================================
+        //  OPEN CHAT
+        // ============================================================
+        function openChat() {
+            showToast(
+                `💬 Live Chat Opened! 🎯\n\n` +
+                `Our customer service team is ready to assist you.\n` +
+                `Please wait for a representative to connect.\n\n` +
+                `⏳ Estimated wait time: 1-2 minutes`,
+                '#00D17A'
+            );
+
+            setTimeout(() => {
+                const window = document.getElementById('chatWindow');
+                const btn = document.getElementById('chatBtn');
+
+                isChatOpen = true;
+                window.classList.add('open');
+
+                const badge = btn.querySelector('.badge');
+                if (badge) badge.style.display = 'none';
+                document.getElementById('chatInput').focus();
+            }, 1000);
+        }
+
+        // ============================================================
+        //  CLOSE CHAT
+        // ============================================================
+        function closeChat() {
+            const window = document.getElementById('chatWindow');
+            isChatOpen = false;
+            window.classList.remove('open');
+        }
+
+        // ============================================================
+        //  SEND MESSAGE (User)
+        // ============================================================
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage(message, 'user');
+            input.value = '';
+        }
+
+        // ============================================================
+        //  ADD MESSAGE
+        // ============================================================
+        function addMessage(text, type) {
+            const container = document.getElementById('chatMessages');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = `${text} <span class="time">${time}</span>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            messageCount++;
+            updateBadge();
+        }
+
+        // ============================================================
+        //  UPDATE BADGE
+        // ============================================================
+        function updateBadge() {
+            const badge = document.querySelector('.chat-btn .badge');
+            if (!badge) return;
+            const unread = messageCount - 1;
+            if (unread > 0) {
+                badge.textContent = unread;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        //  SHOW TOAST
+        // ============================================================
+        function showToast(msg, color = '#00D17A') {
+            const existing = document.querySelector('.toast-msg');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.style.cssText = `
+                background: ${color};
+                color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+                border: 1px solid rgba(255,255,255,0.05);
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = '0.4s';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        console.log('🛟 SPARKX Customer Service Page Loaded');
+        console.log('💬 Live Chat: Click any Live Chat button to open');
+        console.log('📱 Contact Cards: Email, Phone, Live Chat, Website');
+    </script>
+
+</body>
+</html>

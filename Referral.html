@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPARKX - Referral</title>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0B0E14;
+            color: #EDEFF3;
+            padding-bottom: 70px;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .top-header {
+            background: #0B0E14;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo i {
+            -webkit-text-fill-color: initial;
+            color: #E8B854;
+            margin-right: 4px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-actions .icon-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+        .header-actions .icon-btn:hover {
+            color: #E8B854;
+        }
+        .header-actions .icon-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -6px;
+            background: #FF4D5E;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 40px;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        /* ===== 3-DOT MENU ===== */
+        .dropdown-menu {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-menu .dropdown-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 8px;
+        }
+        .dropdown-menu .dropdown-btn:hover {
+            color: #E8B854;
+        }
+        .dropdown-menu .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 38px;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            min-width: 190px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            z-index: 200;
+            padding: 6px 0;
+        }
+        .dropdown-menu .dropdown-content.active {
+            display: block;
+        }
+        .dropdown-menu .dropdown-content a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: #9AA3B5;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .dropdown-menu .dropdown-content a:hover {
+            background: rgba(232, 184, 84, 0.06);
+            color: #EDEFF3;
+        }
+        .dropdown-menu .dropdown-content a i {
+            width: 18px;
+            color: #E8B854;
+        }
+        .dropdown-menu .dropdown-content .divider {
+            height: 1px;
+            background: #232938;
+            margin: 4px 12px;
+        }
+        .dropdown-menu .dropdown-content .logout-btn {
+            color: #FF4D5E;
+        }
+        .dropdown-menu .dropdown-content .logout-btn i {
+            color: #FF4D5E;
+        }
+
+        /* ===== BACK BUTTON ===== */
+        .back-btn {
+            background: transparent;
+            border: 1px solid #232938;
+            border-radius: 40px;
+            padding: 6px 16px;
+            color: #9AA3B5;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-btn:hover {
+            border-color: #E8B854;
+            color: #EDEFF3;
+            background: rgba(232, 184, 84, 0.05);
+        }
+        .back-btn i {
+            font-size: 14px;
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 12px 16px;
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            z-index: 999;
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 10px;
+            color: #5a6478;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 0;
+            min-width: 50px;
+            text-decoration: none;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: #E8B854;
+        }
+        .nav-item:hover {
+            color: #E8B854;
+        }
+
+        /* ===== REFERRAL HEADER ===== */
+        .referral-header {
+            text-align: center;
+            padding: 6px 0;
+        }
+        .referral-header h2 {
+            color: #EDEFF3;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .referral-header p {
+            color: #9AA3B5;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* ===== REFERRAL LINK BOX ===== */
+        .referral-link-box {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .referral-link-box .link {
+            font-size: 13px;
+            color: #9AA3B5;
+            word-break: break-all;
+            flex: 1;
+        }
+        .referral-link-box .link span {
+            color: #E8B854;
+        }
+        .referral-link-box .copy-btn {
+            background: transparent;
+            border: 1px solid #232938;
+            border-radius: 40px;
+            padding: 6px 14px;
+            color: #9AA3B5;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .referral-link-box .copy-btn:hover {
+            border-color: #E8B854;
+            color: #E8B854;
+        }
+
+        /* ===== REFERRAL STATS ===== */
+        .referral-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .ref-stat {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .ref-stat .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .ref-stat .stat-value.gold {
+            color: #E8B854;
+        }
+        .ref-stat .stat-value.green {
+            color: #00D17A;
+        }
+        .ref-stat .stat-label {
+            font-size: 11px;
+            color: #9AA3B5;
+            margin-top: 2px;
+        }
+
+        /* ===== REWARD BOX ===== */
+        .reward-box {
+            background: #0B0E14;
+            border: 1px solid #232938;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .reward-box .reward-icon {
+            font-size: 28px;
+        }
+        .reward-box .reward-info .reward-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .reward-box .reward-info .reward-desc {
+            font-size: 12px;
+            color: #9AA3B5;
+        }
+
+        /* ===== REFERRAL LIST ===== */
+        .ref-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+        .ref-list::-webkit-scrollbar {
+            width: 3px;
+        }
+        .ref-list::-webkit-scrollbar-track {
+            background: #0B0E14;
+            border-radius: 10px;
+        }
+        .ref-list::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+        .ref-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 10px;
+            border: 1px solid #232938;
+            transition: 0.3s;
+        }
+        .ref-item:hover {
+            border-color: #2d2d44;
+        }
+        .ref-item .ref-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .ref-item .ref-left .ref-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #0B0E14;
+        }
+        .ref-item .ref-left .ref-info .ref-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #EDEFF3;
+        }
+        .ref-item .ref-left .ref-info .ref-date {
+            font-size: 11px;
+            color: #9AA3B5;
+        }
+        .ref-item .ref-right .ref-status {
+            font-size: 11px;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-weight: 600;
+        }
+        .ref-item .ref-right .ref-status.active {
+            background: rgba(0, 209, 122, 0.12);
+            color: #00D17A;
+        }
+        .ref-item .ref-right .ref-status.pending {
+            background: rgba(232, 184, 84, 0.12);
+            color: #E8B854;
+        }
+        .ref-item .ref-right .ref-amount {
+            font-size: 13px;
+            font-weight: 600;
+            color: #00D17A;
+        }
+
+        /* ===== COPY LINK BUTTON ===== */
+        .copy-link-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E8B854;
+            border-radius: 10px;
+            background: transparent;
+            color: #E8B854;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .copy-link-btn:hover {
+            background: rgba(232, 184, 84, 0.08);
+        }
+
+        /* ===== LIVE CHAT STYLES ===== */
+        .chat-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            z-index: 999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D17A, #00b86a);
+            border: none;
+            color: #0B0E14;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: 0 4px 24px rgba(0, 209, 122, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 36px rgba(0, 209, 122, 0.5);
+        }
+        .chat-btn .pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(0, 209, 122, 0.3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .chat-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #FF4D5E;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 40px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 170px;
+            right: 24px;
+            width: 380px;
+            max-width: 90vw;
+            height: 520px;
+            max-height: 70vh;
+            background: #11151D;
+            border: 1px solid #232938;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        .chat-window.open {
+            display: flex;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #0B0E14, #1a1f2a);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #232938;
+        }
+        .chat-header .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-header .info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0B0E14;
+        }
+        .chat-header .info .details .name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #EDEFF3;
+        }
+        .chat-header .info .details .status {
+            font-size: 12px;
+            color: #00D17A;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .chat-header .info .details .status i {
+            font-size: 8px;
+        }
+        .chat-header .close-btn {
+            background: transparent;
+            border: none;
+            color: #9AA3B5;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-header .close-btn:hover {
+            background: rgba(255, 77, 94, 0.1);
+            color: #FF4D5E;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #E8B854;
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: msgIn 0.3s ease;
+            position: relative;
+        }
+        @keyframes msgIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 8px rgba(232, 184, 84, 0.15);
+        }
+        .message.admin {
+            align-self: flex-start;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            border: 1px solid #2d2d44;
+            border-bottom-left-radius: 4px;
+        }
+        .message .msg-time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+        .message.user .msg-time {
+            color: rgba(11, 14, 20, 0.6);
+        }
+        .message.admin .msg-time {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 10px 16px;
+            background: #1a1f2a;
+            border-radius: 16px;
+            border: 1px solid #2d2d44;
+            gap: 4px;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator.active {
+            display: flex;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #9AA3B5;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        .chat-input {
+            padding: 12px 16px;
+            background: #0B0E14;
+            border-top: 1px solid #232938;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #232938;
+            background: #1a1f2a;
+            color: #EDEFF3;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .chat-input input:focus {
+            border-color: #E8B854;
+            box-shadow: 0 0 0 3px rgba(232, 184, 84, 0.08);
+        }
+        .chat-input input::placeholder {
+            color: #5a6478;
+        }
+        .chat-input .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #E8B854, #F5A623);
+            color: #0B0E14;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .chat-input .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== TOAST ===== */
+        .toast-msg {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            max-width: 90%;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+            white-space: pre-line;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #00D17A;
+            color: #0B0E14;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 14px;
+                margin: 8px 10px;
+            }
+            .referral-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            .referral-link-box {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .referral-link-box .link {
+                font-size: 12px;
+                text-align: center;
+            }
+            .back-btn {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+            .chat-window {
+                bottom: 140px;
+                right: 10px;
+                width: calc(100vw - 20px);
+                height: 60vh;
+            }
+            .chat-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+                bottom: 80px;
+                right: 16px;
+            }
+            .toast-msg {
+                bottom: 160px;
+                font-size: 12px;
+                padding: 12px 20px;
+                width: 90%;
+            }
+            .dropdown-menu .dropdown-content {
+                right: -10px;
+                min-width: 170px;
+            }
+        }
+        @media (min-width: 481px) and (max-width: 768px) {
+            .referral-stats {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOP HEADER ===== -->
+    <div class="top-header">
+        <div class="logo"><i class="fas fa-rocket"></i>SPARKX</div>
+        <div class="header-actions">
+            <button class="back-btn" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button class="icon-btn" onclick="location.href='notifications.html'">
+                <i class="fas fa-bell"></i>
+                <span class="badge">3</span>
+            </button>
+
+            <!-- ===== 3-DOT MENU ===== -->
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+                    <a href="kyc.html"><i class="fas fa-id-card"></i> KYC</a>
+                    <a href="plans.html"><i class="fas fa-crown"></i> Plans</a>
+                    <a href="achievements.html"><i class="fas fa-trophy"></i> Achievements</a>
+                    <a href="security.html"><i class="fas fa-shield-alt"></i> Security</a>
+                    <a href="funds.html"><i class="fas fa-coins"></i> Funds</a>
+                    <a href="referral.html"><i class="fas fa-share-alt"></i> Referral</a>
+                    <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                    <a href="customer-service.html"><i class="fas fa-headset"></i> Customer Service</a>
+                    <div class="divider"></div>
+                    <a href="signin.html" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- REFERRAL PAGE -->
+    <!-- ========================================================== -->
+
+    <div class="glass-card">
+        <div class="referral-header">
+            <h2>🔗 Referral Program</h2>
+            <p>Invite friends and earn rewards with SPARKX</p>
+        </div>
+
+        <!-- Referral Link -->
+        <div class="referral-link-box">
+            <div class="link">
+                🔗 <span id="referralLink">https://sparkx.com/ref/SPX-467856-001</span>
+            </div>
+            <button class="copy-btn" onclick="copyLink()">
+                <i class="fas fa-copy"></i> Copy
+            </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="referral-stats">
+            <div class="ref-stat">
+                <div class="stat-value gold">12</div>
+                <div class="stat-label">Total Referrals</div>
+            </div>
+            <div class="ref-stat">
+                <div class="stat-value green">8</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="ref-stat">
+                <div class="stat-value gold">$450</div>
+                <div class="stat-label">Earnings</div>
+            </div>
+        </div>
+
+        <!-- Copy Link Button -->
+        <button class="copy-link-btn" onclick="copyLink()">
+            <i class="fas fa-link"></i> Copy Referral Link
+        </button>
+    </div>
+
+    <!-- ===== REWARD INFO ===== -->
+    <div class="glass-card">
+        <h4 style="color:#EDEFF3; font-size:14px; font-weight:600; margin-bottom:8px;">🎁 Referral Rewards</h4>
+        <div class="reward-box">
+            <span class="reward-icon">🎉</span>
+            <div class="reward-info">
+                <div class="reward-title">Earn 10% of their first deposit</div>
+                <div class="reward-desc">When your friend deposits $100+, you earn $10 instantly!</div>
+            </div>
+        </div>
+        <div class="reward-box" style="margin-top:8px;">
+            <span class="reward-icon">🏆</span>
+            <div class="reward-info">
+                <div class="reward-title">Extra 5% on every trade they make</div>
+                <div class="reward-desc">You earn 5% of your referral's trading profits for 30 days</div>
+            </div>
+        </div>
+        <div class="reward-box" style="margin-top:8px;">
+            <span class="reward-icon">👑</span>
+            <div class="reward-info">
+                <div class="reward-title">Top Referrer Bonus</div>
+                <div class="reward-desc">Refer 50+ friends and unlock VIP status with exclusive benefits</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== REFERRAL LIST ===== -->
+    <div class="glass-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h4 style="color:#EDEFF3; font-size:14px;">👥 Your Referrals</h4>
+            <span style="color:#9AA3B5; font-size:11px;">12 Total</span>
+        </div>
+        <div class="ref-list">
+            <div class="ref-item">
+                <div class="ref-left">
+                    <div class="ref-avatar">JD</div>
+                    <div class="ref-info">
+                        <div class="ref-name">John Doe</div>
+                        <div class="ref-date">Joined: 25-06-2026</div>
+                    </div>
+                </div>
+                <div class="ref-right">
+                    <span class="ref-status active">✅ Active</span>
+                    <div style="font-size:11px; color:#00D17A; margin-top:2px;">+$50</div>
+                </div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-left">
+                    <div class="ref-avatar">SM</div>
+                    <div class="ref-info">
+                        <div class="ref-name">Sarah Miller</div>
+                        <div class="ref-date">Joined: 23-06-2026</div>
+                    </div>
+                </div>
+                <div class="ref-right">
+                    <span class="ref-status active">✅ Active</span>
+                    <div style="font-size:11px; color:#00D17A; margin-top:2px;">+$35</div>
+                </div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-left">
+                    <div class="ref-avatar">AK</div>
+                    <div class="ref-info">
+                        <div class="ref-name">Alex Kumar</div>
+                        <div class="ref-date">Joined: 20-06-2026</div>
+                    </div>
+                </div>
+                <div class="ref-right">
+                    <span class="ref-status pending">⏳ Pending</span>
+                    <div style="font-size:11px; color:#9AA3B5; margin-top:2px;">Not deposited</div>
+                </div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-left">
+                    <div class="ref-avatar">MR</div>
+                    <div class="ref-info">
+                        <div class="ref-name">Maria Rodriguez</div>
+                        <div class="ref-date">Joined: 18-06-2026</div>
+                    </div>
+                </div>
+                <div class="ref-right">
+                    <span class="ref-status active">✅ Active</span>
+                    <div style="font-size:11px; color:#00D17A; margin-top:2px;">+$80</div>
+                </div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-left">
+                    <div class="ref-avatar">JC</div>
+                    <div class="ref-info">
+                        <div class="ref-name">James Chen</div>
+                        <div class="ref-date">Joined: 15-06-2026</div>
+                    </div>
+                </div>
+                <div class="ref-right">
+                    <span class="ref-status active">✅ Active</span>
+                    <div style="font-size:11px; color:#00D17A; margin-top:2px;">+$65</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- LIVE CHAT WIDGET -->
+    <!-- ========================================================== -->
+
+    <!-- Chat Button -->
+    <button class="chat-btn" onclick="openChat()" id="chatBtn">
+        <span class="pulse"></span>
+        <i class="fas fa-comment-dots"></i>
+        <span class="badge">1</span>
+    </button>
+
+    <!-- Chat Window -->
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="info">
+                <div class="avatar"><i class="fas fa-headset"></i></div>
+                <div class="details">
+                    <div class="name">SPARKX Support</div>
+                    <div class="status"><i class="fas fa-circle"></i> Online</div>
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message admin">
+                👋 Hello! Welcome to SPARKX Support.
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="message admin">
+                How can we help you today?
+                <span class="msg-time">Just now</span>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BOTTOM NAVIGATION -->
+    <!-- ========================================================== -->
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <span class="nav-icon">🏠</span>Home
+        </a>
+        <a href="markets.html" class="nav-item">
+            <span class="nav-icon">📊</span>Markets
+        </a>
+        <a href="trade.html" class="nav-item">
+            <span class="nav-icon">⚡</span>Trade
+        </a>
+        <a href="wallet.html" class="nav-item">
+            <span class="nav-icon">💰</span>Wallet
+        </a>
+        <a href="profile.html" class="nav-item active">
+            <span class="nav-icon">👤</span>Profile
+        </a>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================================== -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB__QV3x6PW9LcnIj8051LAU1BSO__Djvg",
+            authDomain: "sprakx-trading.firebaseapp.com",
+            projectId: "sprakx-trading",
+            storageBucket: "sprakx-trading.firebasestorage.app",
+            messagingSenderId: "104560124921",
+            appId: "1:104560124921:web:48b449fd88386c801ad328"
+        };
+        firebase.initializeApp(firebaseConfig);
+
+        // ============================================================
+        //  GENERATE RANDOM REFERRAL CODE
+        // ============================================================
+        function generateReferralCode() {
+            const random = Math.floor(100000 + Math.random() * 900000);
+            return 'SPX-' + random + '-001';
+        }
+
+        const referralUID = generateReferralCode();
+        const referralLink = `https://sparkx.com/ref/${referralUID}`;
+
+        // ============================================================
+        //  GO HOME
+        // ============================================================
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+
+        // ============================================================
+        //  3-DOT DROPDOWN
+        // ============================================================
+        function toggleDropdown() {
+            const dropdown = document.getElementById('dropdownContent');
+            dropdown.classList.toggle('active');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.querySelector('.dropdown-menu');
+            if (menu && !menu.contains(e.target)) {
+                document.getElementById('dropdownContent').classList.remove('active');
+            }
+        });
+
+        // ============================================================
+        //  COPY LINK
+        // ============================================================
+        function copyLink() {
+            navigator.clipboard.writeText(referralLink).then(() => {
+                showToast('✅ Referral link copied to clipboard!', '#00D17A');
+            }).catch(() => {
+                showToast('📋 Referral link: ' + referralLink, '#E8B854');
+            });
+        }
+
+        // ============================================================
+        //  UPDATE REFERRAL LINK
+        // ============================================================
+        document.getElementById('referralLink').textContent = referralLink;
+
+        // ============================================================
+        //  LIVE CHAT FUNCTIONS
+        // ============================================================
+        let isChatOpen = false;
+        let messageCount = 2;
+
+        function openChat() {
+            showToast(
+                `💬 Live Chat Opened! 🎯\n\n` +
+                `Our customer service team is ready to assist you.\n` +
+                `Please wait for a representative to connect.\n\n` +
+                `⏳ Estimated wait time: 1-2 minutes`,
+                '#00D17A'
+            );
+
+            setTimeout(() => {
+                const window = document.getElementById('chatWindow');
+                const btn = document.getElementById('chatBtn');
+
+                isChatOpen = true;
+                window.classList.add('open');
+
+                const badge = btn.querySelector('.badge');
+                if (badge) badge.style.display = 'none';
+                document.getElementById('chatInput').focus();
+            }, 1000);
+        }
+
+        function closeChat() {
+            const window = document.getElementById('chatWindow');
+            isChatOpen = false;
+            window.classList.remove('open');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage(message, 'user');
+            input.value = '';
+        }
+
+        function addMessage(text, type) {
+            const container = document.getElementById('chatMessages');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const typing = document.getElementById('typingIndicator');
+            typing.classList.remove('active');
+
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = `${text} <span class="msg-time">${time}</span>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            messageCount++;
+            updateBadge();
+        }
+
+        function updateBadge() {
+            const badge = document.querySelector('.chat-btn .badge');
+            if (!badge) return;
+            const unread = messageCount - 1;
+            if (unread > 0) {
+                badge.textContent = unread;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        //  TOAST
+        // ============================================================
+        function showToast(msg, color = '#00D17A') {
+            const existing = document.querySelector('.toast-msg');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.style.cssText = `
+                background: ${color};
+                color: ${color === '#FF4D5E' ? '#EDEFF3' : '#0B0E14'};
+                border: 1px solid rgba(255,255,255,0.05);
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = '0.4s';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        console.log('🔗 SPARKX Referral Page Loaded');
+        console.log('📋 Referral Link:', referralLink);
+        console.log('💬 Live Chat Professional Loaded');
+    </script>
+
+</body>
+</html>
